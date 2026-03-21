@@ -1,0 +1,243 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container my-5">
+  <div class="row">
+    <div class="col-12">
+      <h1 class="mb-4"><i class="fas fa-store"></i> Your Sales Hub</h1>
+      <ul class="nav nav-tabs mb-4" id="salesTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link active"
+            id="for-sale-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#for-sale"
+            type="button"
+            role="tab"
+          >
+            <i class="fas fa-tag"></i> For Sale ({{ products|length }})
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link"
+            id="requests-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#requests"
+            type="button"
+            role="tab"
+          >
+            <i class="fas fa-shopping-cart"></i> Purchase Requests ({{
+            orders|length }})
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Products For Sale Tab -->
+  <div class="tab-content" id="salesTabContent">
+    <div
+      class="tab-pane fade show active"
+      id="for-sale"
+      role="tabpanel"
+      aria-labelledby="for-sale-tab"
+    >
+      {% if products %}
+      <div class="row">
+        {% for product in products %}
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div
+            class="card h-100 shadow-sm border-start border-4 border-success"
+          >
+            {% if product.image %}
+            <img
+              src="{{ url_for('static', filename='uploads/' + product.image) }}"
+              class="card-img-top"
+              alt="{{ product.name }}"
+              style="height: 200px; object-fit: cover"
+            />
+            {% else %}
+            <div
+              class="card-img-top bg-light d-flex align-items-center justify-content-center"
+              style="height: 200px"
+            >
+              <i class="fas fa-image text-muted fa-3x"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+              <h5 class="card-title">{{ product.name }}</h5>
+              <h4 class="text-success mb-3">₹{{ product.price }}</h4>
+
+              <div class="mb-3">
+                <h6 class="mb-2"><small class="text-muted">Status</small></h6>
+                <span class="badge bg-success">
+                  <i class="fas fa-check-circle"></i> Listed for Sale
+                </span>
+              </div>
+
+              <p class="text-muted small">
+                <i class="fas fa-calendar"></i>
+                Listed: {{ product.order_date[:10] }}
+              </p>
+            </div>
+            <div class="card-footer bg-white">
+              <small class="text-muted">
+                <i class="fas fa-info-circle"></i> Waiting for buyers
+              </small>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="row">
+        <div class="col-12 text-center py-5">
+          <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+          <h3 class="text-muted">No Products Listed Yet</h3>
+          <p class="text-muted">
+            You haven't listed any products for sale yet.
+          </p>
+          <a href="{{ url_for('add_product') }}" class="btn btn-success mt-3">
+            <i class="fas fa-plus"></i> List a Product
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Purchase Requests Tab -->
+    <div
+      class="tab-pane fade"
+      id="requests"
+      role="tabpanel"
+      aria-labelledby="requests-tab"
+    >
+      {% if orders %}
+      <div class="row">
+        {% for order in orders %}
+        <div class="col-md-6 col-lg-4 mb-4">
+          <div
+            class="card h-100 shadow-sm border-start border-4 border-primary"
+          >
+            {% if order.image %}
+            <img
+              src="{{ url_for('static', filename='uploads/' + order.image) }}"
+              class="card-img-top"
+              alt="{{ order.name }}"
+              style="height: 200px; object-fit: cover"
+            />
+            {% else %}
+            <div
+              class="card-img-top bg-light d-flex align-items-center justify-content-center"
+              style="height: 200px"
+            >
+              <i class="fas fa-image text-muted fa-3x"></i>
+            </div>
+            {% endif %}
+            <div class="card-body">
+              <h5 class="card-title">{{ order.name }}</h5>
+              <p class="text-muted small">
+                Buyer: <strong>{{ order.username }}</strong><br />
+                <i class="fas fa-envelope"></i> {{ order.email }}
+              </p>
+              <h4 class="text-danger mb-3">₹{{ order.price }}</h4>
+
+              <div class="mb-3">
+                <h6 class="mb-2">
+                  <small class="text-muted">Payment Status</small>
+                </h6>
+                {% if order.payment_status == 'pending' %}
+                <span class="badge bg-warning text-dark">
+                  <i class="fas fa-hourglass-half"></i> Awaiting Payment
+                </span>
+                {% elif order.payment_status == 'completed' %}
+                <span class="badge bg-success">
+                  <i class="fas fa-check-circle"></i> Paid
+                </span>
+                {% elif order.payment_status == 'failed' %}
+                <span class="badge bg-danger">
+                  <i class="fas fa-times-circle"></i> Payment Failed
+                </span>
+                {% endif %}
+              </div>
+
+              <div class="mb-3">
+                <h6 class="mb-2">
+                  <small class="text-muted">Order Status</small>
+                </h6>
+                {% if order.status == 'pending' %}
+                <span class="badge bg-info">
+                  <i class="fas fa-hourglass-half"></i> Pending
+                </span>
+                {% elif order.status == 'approved' %}
+                <span class="badge bg-success">
+                  <i class="fas fa-check-circle"></i> Approved
+                </span>
+                {% elif order.status == 'rejected' %}
+                <span class="badge bg-danger">
+                  <i class="fas fa-times-circle"></i> Rejected
+                </span>
+                {% endif %}
+              </div>
+
+              <p class="text-muted small">
+                <i class="fas fa-calendar"></i>
+                {{ order.order_date[:10] }}
+              </p>
+            </div>
+            <div class="card-footer bg-white">
+              {% if order.payment_status == 'completed' and order.status ==
+              'pending' %}
+              <form
+                method="POST"
+                action="{{ url_for('approve_order', order_id=order.id) }}"
+                style="display: inline"
+              >
+                <button type="submit" class="btn btn-sm btn-success w-48">
+                  <i class="fas fa-check"></i> Approve
+                </button>
+              </form>
+              <form
+                method="POST"
+                action="{{ url_for('reject_order', order_id=order.id) }}"
+                style="display: inline"
+              >
+                <button type="submit" class="btn btn-sm btn-danger">
+                  <i class="fas fa-times"></i> Reject
+                </button>
+              </form>
+              {% else %}
+              <small class="text-muted">
+                {% if order.payment_status == 'pending' %}
+                <i class="fas fa-warning"></i> Buyer hasn't paid yet {% elif
+                order.status == 'approved' %} <i class="fas fa-check"></i> Order
+                approved - Contact buyer {% elif order.status == 'rejected' %}
+                <i class="fas fa-times"></i> Order rejected {% endif %}
+              </small>
+              {% endif %}
+              <!-- Chat Button for Seller -->
+              <a
+                href="{{ url_for('chat', product_id=order.product_id) }}"
+                class="btn btn-sm btn-primary w-100 mt-2"
+              >
+                <i class="fas fa-comments"></i> Chat with Buyer
+              </a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="row">
+        <div class="col-12 text-center py-5">
+          <i class="fas fa-inbox fa-5x text-muted mb-3"></i>
+          <h3 class="text-muted">No Purchase Requests</h3>
+          <p class="text-muted">
+            You don't have any purchase requests for your products yet.
+          </p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

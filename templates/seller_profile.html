@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ seller.username }}'s Profile - EcoTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- Seller Info Sidebar -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+                <img src="https://ui-avatars.com/api/?name={{ seller.username }}&size=128&background=2E7D32&color=fff" class="rounded-circle mx-auto mb-3 shadow" width="120" alt="Seller">
+                <h2 class="fw-bold mb-1">{{ seller.username }}</h2>
+                <p class="text-muted mb-3"><i class="fas fa-map-marker-alt me-1"></i>{{ seller.location or 'Location not set' }}</p>
+                
+                <div class="row g-2 mb-4">
+                    <div class="col-6">
+                        <div class="p-2 bg-light rounded-3">
+                            <h4 class="fw-bold mb-0 text-success">{{ seller.products|length }}</h4>
+                            <small class="text-muted">Items</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2 bg-light rounded-3">
+                            <h4 class="fw-bold mb-0 text-success">4.8</h4>
+                            <small class="text-muted">Rating</small>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-muted small mb-4">Joined EcoTrade on {{ seller.created_at.strftime('%B %Y') }}</p>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('chat_seller', seller_id=seller.id) }}" class="btn btn-success rounded-pill py-2 fw-bold">
+                        <i class="fas fa-comments me-2"></i>Contact Seller
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seller Products -->
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">Products from {{ seller.username }}</h3>
+                <span class="badge bg-success rounded-pill">{{ seller.products|length }} active listings</span>
+            </div>
+
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                {% if seller.products %}
+                    {% for product in seller.products %}
+                    <div class="col">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden product-card">
+                            <img src="{{ url_for('static', filename='uploads/' + product.image) if '/' not in product.image else product.image }}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ product.name }}">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-light text-success border border-success">{{ product.category }}</span>
+                                    <span class="text-muted small">${{ product.price }}</span>
+                                </div>
+                                <h5 class="card-title fw-bold">{{ product.name }}</h5>
+                                <p class="card-text text-muted small">{{ product.description[:80] }}...</p>
+                                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-success btn-sm w-100 rounded-pill">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="col-12">
+                        <div class="alert alert-light border rounded-4 text-center p-5 w-100">
+                            <i class="fas fa-store-slash display-4 text-muted mb-3 d-block"></i>
+                            <p class="mb-0">This seller currently has no active listings.</p>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-card {
+        transition: transform 0.2s, shadow 0.2s;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

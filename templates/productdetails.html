@@ -1,0 +1,356 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container my-5">
+  <div class="row">
+    <!-- Product Images Gallery -->
+    <div class="col-md-6">
+      <!-- Main Image -->
+      <div class="mb-3">
+        {% if product_images %}
+        <img
+          id="mainImage"
+          src="{{ url_for('static', filename='uploads/' + product_images[0]) }}"
+          class="img-fluid rounded shadow"
+          alt="{{ product.name }}"
+          style="height: 400px; object-fit: cover; width: 100%"
+        />
+        {% else %}
+        <div
+          class="bg-light rounded shadow d-flex align-items-center justify-content-center"
+          style="height: 400px"
+        >
+          <i class="fas fa-image text-muted fa-10x"></i>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Image Thumbnails -->
+      {% if product_images and product_images|length > 1 %}
+      <div class="d-flex gap-2 overflow-auto pb-2">
+        {% for img in product_images %}
+        <img
+          src="{{ url_for('static', filename='uploads/' + img) }}"
+          class="img-thumbnail"
+          style="width: 80px; height: 80px; object-fit: cover; cursor: pointer"
+          alt="Thumbnail {{ loop.index }}"
+          onclick="changeMainImage('{{ url_for('static', filename='uploads/' + img) }}')"
+          title="Click to view"
+        />
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Product Details -->
+    <div class="col-md-6">
+      <h1 class="mb-3">{{ product.name }}</h1>
+
+      <!-- Ratings -->
+      <div class="mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rating-stars">
+            {% for i in range(5) %} {% if i < rating_info.avg_rating %}
+            <i class="fas fa-star text-warning"></i>
+            {% elif i < rating_info.avg_rating + 0.5 %}
+            <i class="fas fa-star-half-alt text-warning"></i>
+            {% else %}
+            <i class="far fa-star text-warning"></i>
+            {% endif %} {% endfor %}
+          </div>
+          <span class="fw-bold">{{ rating_info.avg_rating }}</span>
+          <span class="text-muted"
+            >({{ rating_info.review_count }} reviews)</span
+          >
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="mb-3">
+        <span class="badge bg-success fs-6">{{ product.category }}</span>
+        <span class="badge bg-info fs-6">{{ product.created_at[:10] }}</span>
+      </div>
+      <h2 class="text-danger mb-4">₹{{ product.price }}</h2>
+
+      <!-- Description -->
+      <div class="mb-4">
+        <h5>Description</h5>
+        <p>{{ product.description }}</p>
+      </div>
+
+      <!-- Location -->
+      <div class="mb-4">
+        <h5>Location</h5>
+        <p><i class="fas fa-map-marker-alt"></i> {{ product.location }}</p>
+      </div>
+
+      <!-- Seller Info -->
+      <div class="mb-4">
+        <h5>Seller Information</h5>
+        <div class="card bg-light border-0 p-3 mb-3">
+          <p class="mb-1"><strong><i class="fas fa-user text-success"></i> Name:</strong> {{ product.username }}</p>
+          {% if session.user_id %}
+            {% if product.email %}
+              <p class="mb-1"><strong><i class="fas fa-envelope text-primary"></i> Email:</strong> <a href="mailto:{{ product.email }}" class="text-decoration-none">{{ product.email }}</a></p>
+            {% endif %}
+            {% if product.phone %}
+              <p class="mb-1"><strong><i class="fas fa-phone text-info"></i> Phone:</strong> <a href="tel:{{ product.phone }}" class="text-decoration-none">{{ product.phone }}</a></p>
+            {% endif %}
+          {% else %}
+            <p class="text-muted small mt-2 mb-0"><i class="fas fa-lock text-warning"></i> <a href="{{ url_for('login') }}">Log in</a> to view contact details.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-grid gap-2 mb-3">
+        {% if session.user_id and session.user_id != product.user_id %}
+        
+        <!-- Contact Options -->
+        <h6 class="text-muted mt-2 mb-1">Contact Options</h6>
+        <div class="d-flex flex-column flex-md-row gap-2 mb-3">
+          <a
+            href="{{ url_for('start_chat', product_id=product.id) }}"
+            class="btn btn-primary flex-fill"
+          >
+            <i class="fas fa-comments"></i> Chat
+          </a>
+          {% if product.email %}
+          <a href="mailto:{{ product.email }}" class="btn btn-outline-secondary flex-fill">
+            <i class="fas fa-envelope"></i> Email
+          </a>
+          {% endif %}
+          {% if product.phone %}
+          <a href="tel:{{ product.phone }}" class="btn btn-outline-secondary flex-fill">
+            <i class="fas fa-phone"></i> Call
+          </a>
+          {% endif %}
+        </div>
+
+        <h6 class="text-muted mb-1">Purchase Actions</h6>
+        <!-- Buy Now Button -->
+        <button
+          class="btn btn-danger btn-lg w-100"
+          id="buyNowBtn"
+          onclick="buyNow({{ product.id }})"
+        >
+          <i class="fas fa-bolt"></i> Buy Now
+        </button>
+
+        <div class="d-flex flex-column flex-md-row gap-2">
+          <!-- Add to Cart Button -->
+          <button
+            class="btn btn-success flex-fill"
+            id="addToCartBtn"
+            onclick="addToCart({{ product.id }})"
+          >
+            <i class="fas fa-shopping-cart"></i> Cart
+          </button>
+
+          <!-- Wishlist Button -->
+          <button
+            class="btn btn-outline-danger flex-fill"
+            id="wishlistBtn"
+            onclick="toggleWishlist({{ product.id }})"
+          >
+            <i class="fas fa-heart{% if not is_wishlisted %}-o{% endif %}"></i>
+            {% if is_wishlisted %}Remove{% else %}Wishlist{% endif %}
+          </button>
+        </div>
+
+        {% elif session.user_id %}
+        <button class="btn btn-secondary btn-lg" disabled>
+          <i class="fas fa-ban"></i> You are the seller
+        </button>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-success btn-lg">
+          <i class="fas fa-sign-in-alt"></i> Login to Buy or Contact
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Safety Notice -->
+      <div class="mt-4 p-3 bg-light rounded">
+        <p class="text-muted mb-0">
+          <i class="fas fa-shield-alt"></i>
+          EcoTrade Safe: Please meet the seller in person and inspect the item
+          before payment.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviews Section -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-light">
+          <div class="row align-items-center">
+            <div class="col">
+              <h5 class="mb-0">
+                <i class="fas fa-comments"></i> Reviews ({{
+                rating_info.review_count }})
+              </h5>
+            </div>
+            {% if session.user_id and session.user_id != product.user_id %}
+            <div class="col-auto">
+              <a
+                href="{{ url_for('review', product_id=product.id) }}"
+                class="btn btn-sm btn-primary"
+              >
+                <i class="fas fa-star"></i> Write a Review
+              </a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-body">
+          {% if reviews %} {% for review in reviews %}
+          <div class="mb-4 pb-4 border-bottom">
+            <div class="d-flex justify-content-between mb-2">
+              <div>
+                <strong>{{ review.username }}</strong>
+                <div class="rating-stars">
+                  {% for i in range(5) %} {% if i < review.rating %}
+                  <i class="fas fa-star text-warning"></i>
+                  {% else %}
+                  <i class="far fa-star text-warning"></i>
+                  {% endif %} {% endfor %}
+                </div>
+              </div>
+              <small class="text-muted">{{ review.created_at[:10] }}</small>
+            </div>
+            <p class="mb-0">{{ review.review_text }}</p>
+          </div>
+          {% endfor %} {% else %}
+          <p class="text-muted text-center py-4">
+            <i class="fas fa-comment-slash fa-2x mb-2"></i>
+            <br />No reviews yet. Be the first to review!
+          </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toast notification function
+  function showToast(message, type = "success") {
+    // Create toast element
+    const toastHTML = `
+      <div class="toast align-items-center text-white bg-${type === "success" ? "success" : "danger"} border-0 show" role="alert" aria-live="assertive" aria-atomic="true" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+        <div class="d-flex">
+          <div class="toast-body">
+            <i class="fas fa-${type === "success" ? "check-circle" : "exclamation-circle"}"></i> ${message}
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    `;
+
+    const toastContainer = document.createElement("div");
+    toastContainer.innerHTML = toastHTML;
+    document.body.appendChild(toastContainer);
+
+    // Auto remove after 4 seconds
+    setTimeout(() => {
+      toastContainer.remove();
+    }, 4000);
+  }
+
+  function changeMainImage(src) {
+    document.getElementById("mainImage").src = src;
+  }
+
+  function addToCart(productId) {
+    fetch('{{ url_for("add_to_cart", product_id=product.id) }}', {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          showToast(
+            `<i class="fas fa-shopping-cart"></i> ${data.message} ✓`,
+            "success",
+          );
+          // Update cart count in navbar if available
+          setTimeout(() => {
+            location.reload();
+          }, 2000);
+        } else {
+          showToast(
+            "Error: " + (data.error || "Failed to add to cart"),
+            "danger",
+          );
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        showToast("Error adding to cart", "danger");
+      });
+  }
+
+  function toggleWishlist(productId) {
+    fetch('{{ url_for("add_to_wishlist", product_id=product.id) }}', {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          const btn = document.getElementById("wishlistBtn");
+          if (data.action === "added") {
+            btn.classList.remove("btn-outline-danger");
+            btn.classList.add("btn-danger");
+            btn.innerHTML = '<i class="fas fa-heart"></i> Remove from Wishlist';
+            showToast(
+              `<i class="fas fa-heart"></i> ${data.message} ✓`,
+              "success",
+            );
+          } else {
+            btn.classList.add("btn-outline-danger");
+            btn.classList.remove("btn-danger");
+            btn.innerHTML = '<i class="fas fa-heart-o"></i> Add to Wishlist';
+            showToast(
+              `<i class="fas fa-heart"></i> ${data.message} ✓`,
+              "success",
+            );
+          }
+        } else {
+          showToast("Error: " + data.error, "danger");
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        showToast("Error updating wishlist", "danger");
+      });
+  }
+
+  function buyNow(productId) {
+    const btn = document.getElementById("buyNowBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+    showToast(
+      '<i class="fas fa-bolt"></i> Initiating purchase... Please wait ✓',
+      "success",
+    );
+
+    // Redirect to payment page after brief delay
+    setTimeout(() => {
+      window.location.href =
+        '{{ url_for("initiate_payment", product_id=product.id) }}';
+    }, 1000);
+  }
+</script>
+
+<style>
+  .rating-stars {
+    font-size: 1.2rem;
+  }
+</style>
+{% endblock %}

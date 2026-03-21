@@ -1,0 +1,599 @@
+{% extends 'base.html' %} {% block content %}
+<!-- Super Hero - Animated Gradient + Particles -->
+<section class="hero-section position-relative overflow-hidden">
+  <div class="container position-relative z-2">
+    <div class="row align-items-center min-vh-75">
+      <div class="col-lg-7 mb-5 mb-lg-0">
+        <div class="hero-content animate__animated animate__fadeInUp">
+          <span
+            class="badge bg-gradient text-white px-4 py-2 rounded-pill mb-4 fs-6 fw-bold glass"
+          >
+            🌿 Premium Sustainable Marketplace
+          </span>
+          <h1
+            class="display-3 fw-bold mb-4 lh-1"
+            style="font-size: clamp(2.5rem, 5vw, 4.5rem)"
+          >
+            Welcome to
+            <span
+              class="bg-clip-text bg-gradient-primary text-transparent fw-900"
+              >EcoTrade</span
+            >
+          </h1>
+          <p class="lead fs-4 text-secondary mb-5 max-w-2xl">
+            Discover premium pre-loved treasures. Save money, reduce waste, save
+            the planet. Join 10K+ eco warriors today! ✨
+          </p>
+
+          <!-- Premium Search Bar -->
+          <div
+            class="input-group mb-5 shadow-xl glass rounded-5 overflow-hidden"
+            style="max-width: 600px"
+          >
+            <input
+              type="text"
+              class="form-control border-0 bg-transparent px-5 py-4 fs-5"
+              id="heroSearch"
+              placeholder="🔍 Search electronics, clothes, books..."
+              autocomplete="off"
+            />
+            <button
+              class="btn btn-primary-gradient px-5 py-4 rounded-0 rounded-end-5"
+              onclick="searchHero()"
+              type="button"
+            >
+              <i class="fas fa-search me-2"></i
+              ><span class="fw-bold">Search</span>
+            </button>
+          </div>
+
+          <!-- Super CTAs -->
+          <div class="d-flex flex-wrap gap-3 mb-5">
+            <a
+              href="{{ url_for('buy_items') }}"
+              class="btn btn-primary-gradient btn-lg px-6 py-4 rounded-5 shadow-lg fs-5 fw-bold lift-hover"
+            >
+              <i class="fas fa-shopping-bag me-2"></i>Shop Premium Items
+            </a>
+            {% if session.user_id %}
+            <a
+              href="{{ url_for('add_product') }}"
+              class="btn btn-outline-light btn-lg px-6 py-4 rounded-5 glass-hover fs-5 fw-bold"
+            >
+              <i class="fas fa-plus-circle me-2"></i>List Your Item
+            </a>
+            {% else %}
+            <a
+              href="{{ url_for('signup') }}"
+              class="btn btn-success-gradient btn-lg px-6 py-4 rounded-5 shadow-lg fs-5 fw-bold"
+            >
+              <i class="fas fa-rocket me-2"></i>Get Started Free
+            </a>
+            {% endif %}
+          </div>
+
+          <!-- Stats Pills -->
+          <div class="d-flex gap-4 flex-wrap">
+            <div class="stat-pill glass p-3 rounded-4">
+              <div class="h3 fw-bold text-primary-gradient mb-1">
+                {{ sustainability_stats.products_reused|default(0)+1 }}
+              </div>
+              <small class="text-muted">Premium Items Reused</small>
+            </div>
+            <div class="stat-pill glass p-3 rounded-4">
+              <div class="h3 fw-bold text-success-gradient mb-1">
+                {{ sustainability_stats.active_users|default(0)+1 }}+
+              </div>
+              <small class="text-muted">Eco Community</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <!-- Floating Eco Orb -->
+        <div
+          class="hero-orb position-relative mx-auto d-flex align-items-center justify-content-center rounded-circle glass shadow-glass"
+          style="width: 400px; height: 400px; z-index: 1"
+        >
+          <div
+            class="orb-core position-relative d-flex align-items-center justify-content-center rounded-circle bg-primary-gradient"
+            style="
+              width: 220px;
+              height: 220px;
+              box-shadow: 0 0 60px rgba(16, 185, 129, 0.6);
+            "
+          >
+            <i class="fas fa-leaf fa-6x text-white animate-pulse"></i>
+          </div>
+          <div
+            class="orb-ring position-absolute border-4 border-primary-gradient rounded-circle animate-spin-slow"
+            style="
+              width: 320px;
+              height: 320px;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+            "
+          ></div>
+        </div>
+
+        <!-- Floating Stats -->
+        <div
+          class="position-absolute top-10 end-0 glass p-3 rounded-4 shadow-md animate-float"
+        >
+          <small class="text-muted d-block mb-1">Carbon Saved</small>
+          <div class="h5 fw-bold text-success-gradient">
+            {{ sustainability_stats.carbon_saved_kg|default(0) }}kg
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Premium Categories Carousel -->
+<section class="py-5 bg-gradient-secondary">
+  <div class="container">
+    <div class="text-center mb-6">
+      <h2 class="display-5 fw-bold mb-3">🛍️ Premium Categories</h2>
+      <p class="lead text-muted max-w-3xl mx-auto">
+        Explore handpicked collections across all categories
+      </p>
+    </div>
+    <div class="swiper category-swiper">
+      <div class="swiper-wrapper">
+        {% for cat in categories %}
+        <div class="swiper-slide p-3 h-auto">
+          <a
+            href="{{ url_for('category', category_name=cat) }}"
+            class="category-card-premium glass h-100 text-decoration-none d-flex flex-column align-items-center p-6 rounded-4 shadow-lg hover-scale"
+          >
+            <div
+              class="cat-icon mb-4 rounded-4 bg-gradient-primary p-4 d-flex align-items-center justify-content-center"
+              style="width: 90px; height: 90px"
+            >
+              <i
+                class="fas fa-{{ 'book' if cat=='Books' else 'tshirt' if cat=='Clothes' else 'laptop' if cat=='Electronics' else 'home' if cat=='Household Items' else 'dumbbell' if cat=='Sports' else 'couch' }} fa-2x text-white"
+              ></i>
+            </div>
+            <h4 class="fw-bold text-primary mb-2">{{ cat }}</h4>
+            <small class="text-muted text-center"
+              >Premium sustainable {{ cat|lower }}</small
+            >
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="swiper-pagination mt-4"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Impact Stats - Glass Cards -->
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-lg-3 col-md-6">
+        <div class="glass card p-5 rounded-4 shadow-glass h-100">
+          <i class="fas fa-recycle fa-3x text-success-gradient mb-3"></i>
+          <h3 class="display-4 fw-bold text-primary-gradient mb-2">
+            {{ sustainability_stats.products_reused|default(0)+1000 }}
+          </h3>
+          <p class="h5 text-secondary mb-0">Items Reused</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="glass card p-5 rounded-4 shadow-glass h-100">
+          <i class="fas fa-trash-alt fa-3x text-warning-gradient mb-3"></i>
+          <h3 class="display-4 fw-bold text-warning-gradient mb-2">
+            {{ (sustainability_stats.waste_reduced_kg|default(0)+5000)|int }}kg
+          </h3>
+          <p class="h5 text-secondary mb-0">Waste Saved</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="glass card p-5 rounded-4 shadow-glass h-100">
+          <i class="fas fa-leaf fa-3x text-success-gradient mb-3"></i>
+          <h3 class="display-4 fw-bold text-success-gradient mb-2">
+            {{ (sustainability_stats.carbon_saved_kg|default(0)+20000)|int }}kg
+          </h3>
+          <p class="h5 text-secondary mb-0">CO₂ Avoided</p>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="glass card p-5 rounded-4 shadow-glass h-100">
+          <i class="fas fa-users fa-3x text-info-gradient mb-3"></i>
+          <h3 class="display-4 fw-bold text-info-gradient mb-2">
+            {{ sustainability_stats.active_users|default(0)+10000 }}+
+          </h3>
+          <p class="h5 text-secondary mb-0">Happy Users</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Products Swiper -->
+<section class="py-5 bg-glass">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+      <h2 class="display-5 fw-bold">
+        <i class="fas fa-star text-warning me-3"></i>Featured Premium Gems
+      </h2>
+      <a
+        href="{{ url_for('buy_items', featured='1') }}"
+        class="btn btn-outline-success-gradient rounded-5 px-5 py-3 fs-5"
+      >
+        View All Featured <i class="fas fa-arrow-right ms-2"></i>
+      </a>
+    </div>
+    <div class="featured-swiper">
+      <div class="swiper-wrapper">
+        {% for product in products[:12] %}
+        <div class="swiper-slide px-2">
+          <div
+            class="product-card-premium glass h-100 shadow-glass rounded-4 overflow-hidden position-relative"
+          >
+            <div class="position-relative">
+              <img
+                src="{{ url_for('static', filename='uploads/' + (product.image or 'placeholder.jpg')) }}"
+                class="card-img-top w-100"
+                style="height: 280px; object-fit: cover"
+                alt="{{ product.name }}"
+                loading="lazy"
+              />
+              <div
+                class="featured-ribbon position-absolute top-1 start-1 m-3 glass px-3 py-1 rounded-pill shadow-sm"
+              >
+                <i class="fas fa-crown text-warning me-1"></i
+                ><small class="fw-bold">Premium</small>
+              </div>
+            </div>
+            <div class="card-body p-4">
+              <div
+                class="d-flex align-items-center justify-content-between mb-3"
+              >
+                <span
+                  class="badge bg-gradient-success text-white px-3 py-1 rounded-pill fw-bold"
+                  >{{ product.category }}</span
+                >
+                <span class="h4 fw-bold text-primary-gradient"
+                  >₹{{ product.price|round(0) }}</span
+                >
+              </div>
+              <h5
+                class="card-title fw-bold mb-3 lh-base"
+                style="height: 3.5rem; overflow: hidden"
+              >
+                {{ product.name }}
+              </h5>
+              <div class="mb-3">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-leaf text-success me-2"></i>
+                  <span class="fw-bold text-success"
+                    >Eco Score: {{ product.eco_score|default(85) }}/100</span
+                  >
+                </div>
+                <small class="text-muted"
+                  ><i class="fas fa-map-marker-alt me-1"></i>{{ product.location
+                  }}</small
+                >
+              </div>
+              <div class="d-grid gap-2">
+                <button
+                  onclick="addToCart({{ product.id }})"
+                  class="btn btn-primary-gradient rounded-pill py-3 shadow-lg"
+                >
+                  <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                </button>
+                <a
+                  href="{{ url_for('product_detail', product_id=product.id) }}"
+                  class="btn btn-outline-light rounded-pill py-3 glass-hover"
+                >
+                  <i class="fas fa-eye me-2"></i>Quick View
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="swiper-button-next swiper-custom-next"></div>
+      <div class="swiper-button-prev swiper-custom-prev"></div>
+      <div class="swiper-pagination featured-pagination mt-4"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials Glass Cards -->
+<section class="py-5 bg-gradient-tertiary">
+  <div class="container">
+    <div class="text-center mb-6">
+      <h2 class="display-5 fw-bold mb-3">💚 What Eco Heroes Say</h2>
+      <p class="lead text-muted">
+        Join thousands of happy sustainable shoppers
+      </p>
+    </div>
+    <div class="testimonials-swiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide">
+          <div
+            class="glass card mx-auto shadow-glass rounded-5 p-6 text-center max-w-md"
+            style="height: 280px"
+          >
+            <img
+              src="https://ui-avatars.com/api/?name=Sarah&background=f472b6&color=fff&size=64&bold=true"
+              class="rounded-5 mx-auto mb-4 shadow-sm"
+              width="64"
+            />
+            <p class="lead text-secondary mb-4">
+              "EcoTrade transformed my shopping habits. Premium quality at
+              amazing prices!"
+            </p>
+            <div class="h5 fw-bold text-primary-gradient mb-0">Sarah Green</div>
+            <div class="text-muted">125 items saved 🌿</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div
+            class="glass card mx-auto shadow-glass rounded-5 p-6 text-center max-w-md"
+            style="height: 280px"
+          >
+            <img
+              src="https://ui-avatars.com/api/?name=Mike&background=10b981&color=fff&size=64&bold=true"
+              class="rounded-5 mx-auto mb-4 shadow-sm"
+              width="64"
+            />
+            <p class="lead text-secondary mb-4">
+              "Sold 50+ items easily. The premium design makes buyers trust
+              instantly!"
+            </p>
+            <div class="h5 fw-bold text-primary-gradient mb-0">Mike Eco</div>
+            <div class="text-muted">Seller Pro 🌟</div>
+          </div>
+        </div>
+        <div class="swiper-slide">
+          <div
+            class="glass card mx-auto shadow-glass rounded-5 p-6 text-center max-w-md"
+            style="height: 280px"
+          >
+            <img
+              src="https://ui-avatars.com/api/?name=Lisa&background=f59e0b&color=111&size=64&bold=true"
+              class="rounded-5 mx-auto mb-4 shadow-sm"
+              width="64"
+            />
+            <p class="lead text-secondary mb-4">
+              "Love the glass design and smooth experience. Feels like luxury
+              shopping!"
+            </p>
+            <div class="h5 fw-bold text-primary-gradient mb-0">Lisa Nature</div>
+            <div class="text-muted">Verified Buyer ⭐⭐⭐⭐⭐</div>
+          </div>
+        </div>
+      </div>
+      <div class="swiper-pagination testimonials-pagination mt-5"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Sticky CTA Bar -->
+<div
+  class="cta-bar glass fixed-bottom mx-4 mb-4 shadow-2xl rounded-5 p-4 d-none d-lg-flex align-items-center justify-content-center"
+  style="max-width: 500px; z-index: 1000"
+>
+  <div class="text-center">
+    <h5 class="fw-bold mb-2 text-primary-gradient">Ready to Go Green? 🌱</h5>
+    <div class="d-grid gap-2">
+      <a
+        href="{{ url_for('buy_items') }}"
+        class="btn btn-success-gradient rounded-pill py-3 shadow-lg lift-hover"
+      >
+        Start Shopping Now
+      </a>
+      {% if not session.user_id %}
+      <small class="text-muted">Join free in 30 seconds</small>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-gradient-primary {
+    background: var(--primary-gradient) !important;
+  }
+  .bg-gradient-secondary {
+    background: var(--secondary-gradient) !important;
+  }
+  .bg-gradient-success {
+    background: var(--success-gradient) !important;
+  }
+  .bg-gradient-tertiary {
+    background: var(--bg-tertiary) !important;
+  }
+
+  .bg-clip-text {
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+  }
+  .text-transparent {
+    -webkit-text-fill-color: transparent !important;
+  }
+  .text-primary-gradient {
+    background: var(--primary-gradient);
+  }
+  .text-success-gradient {
+    background: var(--success-gradient);
+  }
+  .text-warning-gradient {
+    background: var(--warning-gradient);
+  }
+
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+  }
+  .shadow-glass {
+    box-shadow: var(--shadow-glass) !important;
+  }
+  .shadow-xl {
+    box-shadow: var(--shadow-lg) !important;
+  }
+  .shadow-2xl {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+  }
+
+  .hover-scale {
+    transition: var(--transition-slow);
+  }
+  .hover-scale:hover {
+    transform: scale(1.05) !important;
+  }
+  .glass-hover:hover {
+    background: rgba(255, 255, 255, 0.4) !important;
+    transform: translateY(-4px);
+  }
+  .lift-hover:hover {
+    transform: translateY(-4px) !important;
+  }
+
+  .animate-spin-slow {
+    animation: spin 30s linear infinite;
+  }
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .max-w-2xl {
+    max-width: 32rem;
+  }
+  .max-w-3xl {
+    max-width: 48rem;
+  }
+  .min-vh-75 {
+    min-height: 75vh;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+
+  @media (max-width: 992px) {
+    .cta-bar {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  // Premium Hero Search
+  function searchHero() {
+    const query = document.getElementById("heroSearch").value.trim();
+    if (query) {
+      window.location.href = `{{ url_for('search') }}?q=${encodeURIComponent(query)}`;
+    }
+  }
+
+  // Enter key support
+  document.getElementById("heroSearch")?.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") searchHero();
+  });
+
+  // Swiper Carousels Init
+  const categorySwiper = new Swiper(".category-swiper", {
+    slidesPerView: "auto",
+    spaceBetween: 24,
+    freeMode: true,
+    pagination: { el: ".swiper-pagination", clickable: true },
+    breakpoints: {
+      768: { slidesPerView: 3, spaceBetween: 32 },
+      1200: { slidesPerView: 4, spaceBetween: 40 },
+    },
+  });
+
+  const featuredSwiper = new Swiper(".featured-swiper", {
+    slidesPerView: 1.2,
+    spaceBetween: 24,
+    centeredSlides: true,
+    loop: true,
+    pagination: {
+      el: ".featured-pagination",
+      clickable: true,
+      dynamicBullets: true,
+    },
+    navigation: {
+      nextEl: ".swiper-custom-next",
+      prevEl: ".swiper-custom-prev",
+    },
+    breakpoints: {
+      768: { slidesPerView: 2.2 },
+      1200: { slidesPerView: 3.5 },
+    },
+  });
+
+  const testimonialsSwiper = new Swiper(".testimonials-swiper", {
+    slidesPerView: 1,
+    spaceBetween: 32,
+    loop: true,
+    autoplay: { delay: 4000 },
+    pagination: {
+      el: ".testimonials-pagination",
+      clickable: true,
+    },
+    breakpoints: {
+      768: { slidesPerView: 1.5 },
+      992: { slidesPerView: 2.2 },
+    },
+  });
+
+  // Custom Navigation Arrows
+  document
+    .querySelectorAll(".swiper-custom-next, .swiper-custom-prev")
+    .forEach((el) => {
+      el.innerHTML = '<i class="fas fa-chevron-right fa-lg"></i>';
+      el.classList.add(
+        "glass",
+        "p-3",
+        "rounded-circle",
+        "shadow-md",
+        "mx-2",
+        "hover-scale",
+      );
+    });
+  document
+    .querySelector(".swiper-custom-prev i")
+    .classList.add("fa-rotate-180");
+
+  // Intersection Observer Animations
+  const observerOptions = { threshold: 0.1, rootMargin: "0px 0px -50px 0px" };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("animate__animated", "animate__fadeInUp");
+      }
+    });
+  }, observerOptions);
+
+  document
+    .querySelectorAll(".glass, .hero-content, .stat-pill")
+    .forEach((el) => observer.observe(el));
+
+  console.log("🌟 EcoTrade Premium Landing Loaded!");
+</script>
+
+{% endblock %}

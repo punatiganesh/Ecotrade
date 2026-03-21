@@ -1,0 +1,145 @@
+{% extends 'base.html' %} {% block extra_css %}
+<style>
+  .payment-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-lg">
+        <div class="card-body payment-card p-5 text-white">
+          <h2 class="mb-4"><i class="fas fa-lock"></i> Secure Payment</h2>
+          <div class="row">
+            <div class="col-md-6">
+              <h5 class="mb-3">Plan Details</h5>
+              <p><strong>Plan:</strong> {{ plan_name }}</p>
+              <p><strong>Amount:</strong> ₹{{ amount }} /month</p>
+              <p><strong>Duration:</strong> 30 days</p>
+              <p><strong>User:</strong> {{ user_name }}</p>
+              <p><strong>Email:</strong> {{ user_email }}</p>
+            </div>
+            <div class="col-md-6">
+              <div class="alert alert-light">
+                <i class="fas fa-shield-alt"></i>
+                <strong>Safe Payment:</strong>
+                <p class="mb-0 small">
+                  Powered by Razorpay - One of India's most trusted payment
+                  gateways
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4 shadow-lg">
+        <div class="card-body p-5">
+          <h4 class="mb-4">
+            <i class="fas fa-credit-card"></i> Selected Payment Method
+          </h4>
+
+          {% if payment_method %}
+          <div class="alert alert-info mb-4">
+            <i class="fas fa-check-circle"></i>
+            <strong>Payment Method:</strong>
+            {% if payment_method == 'upi' %} UPI (Google Pay, PhonePe, BHIM,
+            etc.) {% elif payment_method == 'card' %} Credit/Debit Card (Visa,
+            Mastercard, RuPay) {% elif payment_method == 'netbanking' %} Net
+            Banking {% elif payment_method == 'wallet' %} Digital Wallet (Amazon
+            Pay, Mobikwik) {% elif payment_method == 'emi' %} EMI (3-12 months)
+            {% elif payment_method == 'paylater' %} Buy Now, Pay Later {% else
+            %} All Payment Methods {% endif %}
+          </div>
+          {% endif %}
+
+          <button
+            id="razorpay-button"
+            class="btn btn-success btn-lg w-100"
+            role="button"
+          >
+            <i class="fas fa-lock"></i>
+            Proceed to Payment (₹{{ amount }})
+          </button>
+
+          <div class="mt-3">
+            <small class="text-muted">
+              Clicking the button will redirect you to Razorpay's secure payment
+              gateway.
+            </small>
+          </div>
+
+          <div class="mt-4 pt-3 border-top">
+            <p class="text-center text-muted">
+              <i class="fas fa-lock"></i>
+              Your payment information is encrypted and secure
+            </p>
+          </div>
+
+          <div class="mt-4">
+            <a
+              href="{{ url_for('subscription_plans') }}"
+              class="btn btn-outline-secondary w-100"
+            >
+              <i class="fas fa-arrow-left"></i> Back to Plans
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden form for payment verification -->
+<form
+  id="paymentForm"
+  method="POST"
+  action="{{ url_for('verify_subscription_payment') }}"
+  style="display: none"
+>
+  <input
+    type="hidden"
+    name="razorpay_order_id"
+    id="razorpay_order_id"
+    value="{{ razorpay_order_id }}"
+  />
+  <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id" />
+  <input type="hidden" name="razorpay_signature" id="razorpay_signature" />
+  <input type="hidden" name="plan_id" value="{{ plan_id }}" />
+</form>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  document.getElementById('razorpay-button').onclick = function(e) {
+    e.preventDefault();
+    var options = {
+      key: '{{ razorpay_key_id }}',
+      amount: {{ amount * 100 }},
+      currency: 'INR',
+      name: 'EcoTrade',
+      description: '{{ plan_name }} - ₹{{ amount }}',
+      order_id: '{{ razorpay_order_id }}',
+      handler: function(response) {
+        document.getElementById('razorpay_order_id').value = response.razorpay_order_id;
+        document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+        document.getElementById('razorpay_signature').value = response.razorpay_signature;
+        document.getElementById('paymentForm').submit();
+      },
+      prefill: {
+        name: '{{ user_name }}',
+        email: '{{ user_email }}'
+      },
+      {% if razorpay_method %}
+      method: '{{ razorpay_method }}',
+      {% endif %}
+      theme: {
+        color: '#667eea'
+      }
+    };
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+  };
+</script>
+{% endblock %}

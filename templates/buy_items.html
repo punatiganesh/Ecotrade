@@ -1,0 +1,424 @@
+{% extends 'base.html' %} 
+{% block content %}
+<!-- Clean Shop Header -->
+<section class="py-5 bg-neutral-50">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h1 class="fw-bold mb-2">
+          <i class="fas fa-store me-3 text-primary"></i>Marketplace
+        </h1>
+        <p class="lead text-neutral-700 mb-0">{{ products|length }} sustainable items found</p>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{{ url_for('add_product') }}" class="btn btn-success rounded-pill px-4">
+            <i class="fas fa-plus me-2"></i>Sell Item
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sticky Filter Sidebar + Results Layout -->
+<div class="container-fluid">
+  <div class="row">
+    <!-- Sticky Glass Filter Sidebar -->
+    <div class="col-lg-3 mb-4 mb-lg-0">
+      <div id="filterSidebar" class="sticky-top pt-4" style="top: 100px;">
+<div class="card shadow-md rounded-lg p-4 mb-4">
+          <h5 class="fw-bold mb-4 text-primary-gradient">
+            <i class="fas fa-sliders-h me-2"></i>Premium Filters
+          </h5>
+          
+          <form method="GET" action="{{ url_for('buy_items') }}" id="filterForm">
+            <!-- Quick Chips -->
+            <div class="mb-4">
+              <h6 class="fw-bold text-muted mb-3">Quick Filters</h6>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="?featured=1" class="btn btn-outline-warning-gradient btn-sm rounded-pill px-3 py-1 {% if is_featured %}active bg-warning-gradient text-dark{% endif %}">
+                  <i class="fas fa-star me-1"></i>Featured
+                </a>
+                <a href="?sort=price_low" class="btn btn-outline-success-gradient btn-sm rounded-pill px-3 py-1">
+                  <i class="fas fa-sort-numeric-down me-1"></i>Low Price
+                </a>
+                <a href="?sort=newest" class="btn btn-outline-primary-gradient btn-sm rounded-pill px-3 py-1">
+                  <i class="fas fa-clock me-1"></i>Newest
+                </a>
+              </div>
+            </div>
+            
+            <!-- Search -->
+            <div class="mb-4">
+              <label class="form-label fw-bold text-muted mb-2 d-block">
+                <i class="fas fa-search me-1"></i>Search Items
+              </label>
+              <input type="text" class="form-control glass rounded-pill px-4 py-2" debounce name="q" 
+                     value="{{ request.args.get('q', '') }}" placeholder="Electronics, books...">
+            </div>
+            
+            <!-- Category -->
+            <div class="mb-4">
+              <label class="form-label fw-bold text-muted mb-2">
+                <i class="fas fa-list me-1"></i>Category
+              </label>
+              <select class="form-select glass rounded-pill py-2" name="category">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if request.args.get('category') == cat %}selected{% endif %}>
+                  {{ cat }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            
+            <!-- Price Range -->
+            <div class="mb-4">
+              <label class="form-label fw-bold text-muted mb-3 d-block">
+                <i class="fas fa-money-bill-wave me-1"></i>Price Range
+              </label>
+              <div class="row g-2">
+                <div class="col-6">
+                  <input type="number" class="form-control glass rounded-pill px-3 py-2" name="min_price" 
+                         value="{{ request.args.get('min_price') }}" placeholder="Min" min="0">
+                </div>
+                <div class="col-6">
+                  <input type="number" class="form-control glass rounded-pill px-3 py-2" name="max_price" 
+                         value="{{ request.args.get('max_price') }}" placeholder="Max">
+                </div>
+              </div>
+            </div>
+            
+            <!-- Location -->
+            <div class="mb-4">
+              <label class="form-label fw-bold text-muted mb-2">
+                <i class="fas fa-map-marker-alt me-1"></i>Location
+              </label>
+              <input type="text" class="form-control glass rounded-pill px-4 py-2" name="location" debounce
+                     value="{{ request.args.get('location') }}" placeholder="Nearby cities...">
+            </div>
+            
+            <!-- Sort -->
+            <div class="mb-4">
+              <label class="form-label fw-bold text-muted mb-2">
+                <i class="fas fa-sort me-1"></i>Sort By
+              </label>
+              <select class="form-select glass rounded-pill py-2" name="sort">
+                <option value="newest" {% if request.args.get('sort') == 'newest' or not request.args.get('sort') %}selected{% endif %}>Newest</option>
+                <option value="price_low" {% if request.args.get('sort') == 'price_low' %}selected{% endif %}>Price Low</option>
+                <option value="price_high" {% if request.args.get('sort') == 'price_high' %}selected{% endif %}>Price High</option>
+                <option value="eco_high" >Eco Score High</option>
+              </select>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2">
+<button type="submit" class="btn btn-primary rounded-lg py-3 fw-bold">
+                <i class="fas fa-search me-2"></i>Apply Filters ({{ products|length }} found)
+              </button>
+<a href="{{ url_for('buy_items') }}" class="btn btn-outline-secondary rounded-lg py-3">
+                <i class="fas fa-redo me-2"></i>Clear All
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    
+    <!-- Products Grid/List Container -->
+    <div class="col-lg-9">
+      <!-- Results Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+          <span class="badge bg-gradient-primary text-white fs-6 px-3 py-2 rounded-pill shadow-sm">
+            <i class="fas fa-cubes me-2"></i>{{ products|length }} Premium Items
+          </span>
+          {% if request.args %}
+          <div class="d-inline-flex gap-2 mt-2 flex-wrap">
+            {% if request.args.category %}
+            <span class="badge bg-gradient-success text-white px-3 py-2 rounded-pill">
+              {{ request.args.category }} <button type="button" onclick="removeChip('category')" class="btn-close btn-close-white ms-2" style="font-size: 0.7rem;"></button>
+            </span>
+            {% endif %}
+            {% if request.args.location %}
+            <span class="badge bg-gradient-info text-white px-3 py-2 rounded-pill">
+              {{ request.args.location }} <button type="button" onclick="removeChip('location')" class="btn-close btn-close-white ms-2" style="font-size: 0.7rem;"></button>
+            </span>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        <div class="btn-group btn-group-sm" role="group">
+          <input type="hidden" id="currentView" value="grid">
+          <button type="button" class="btn btn-outline-primary" onclick="toggleView('grid')">
+            <i class="fas fa-th"></i>
+          </button>
+          <button type="button" class="btn btn-outline-primary" onclick="toggleView('list')">
+            <i class="fas fa-list"></i>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Products Container -->
+      <div id="productsContainer" class="products-container row g-4" data-page="1">
+        {% for product in products %}
+        <div class="col-xl-4 col-lg-6 product-item fade-in" data-product-id="{{ product.id }}">
+          <div class="product-card-premium glass h-100 shadow-glass rounded-4 overflow-hidden position-relative hover-lift">
+            <!-- Quick Actions -->
+            <div class="position-absolute top-3 end-3 z-3 d-flex gap-1">
+              <button onclick="openQuickView({{ product.id }})" class="btn btn-sm glass p-2 rounded-3 shadow-sm" title="Quick View">
+                <i class="fas fa-eye fs-6"></i>
+              </button>
+              {% if session.user_id %}
+              <button onclick="toggleWishlist({{ product.id }})" class="btn btn-sm glass p-2 rounded-3 shadow-sm wishlist-btn" data-product="{{ product.id }}" title="Wishlist">
+                <i class="far fa-heart fs-6"></i>
+              </button>
+              {% endif %}
+            </div>
+            
+            <!-- Image -->
+            <div class="position-relative overflow-hidden" style="height: 260px;">
+              <img src="{{ url_for('static', filename='uploads/' + (product.image or 'placeholder.jpg')) }}" 
+                   class="w-100 h-100 object-cover transition-transform" alt="{{ product.name }}" loading="lazy">
+              {% if product.is_featured %}
+              <div class="position-absolute top-3 start-3 badge bg-gradient-warning text-dark px-3 py-2 rounded-pill fw-bold shadow-sm z-2">
+                <i class="fas fa-crown me-1"></i>Featured Premium
+              </div>
+              {% endif %}
+            </div>
+            
+            <!-- Content -->
+            <div class="p-4 position-relative z-2">
+              <!-- Category Badge -->
+              <span class="badge bg-gradient-{{ 'success' if product.category == 'Books' else 'info' if product.category == 'Electronics' else 'warning' if product.category == 'Clothes' else 'primary' }} text-white px-3 py-1 rounded-pill mb-3 fw-bold">
+                {{ product.category }}
+              </span>
+              
+              <!-- Name & Price -->
+              <h5 class="fw-bold mb-3 lh-sm" style="height: 3.2rem; overflow: hidden;">{{ product.name }}</h5>
+              <div class="h3 fw-bold text-primary-gradient mb-3">₹{{ product.price|round(0) }}</div>
+              
+              <!-- Meta -->
+              <div class="text-muted small mb-4 d-flex align-items-center">
+                <i class="fas fa-map-marker-alt me-2 opacity-75"></i>{{ product.location }}
+              </div>
+              <div class="mb-3">
+                <div class="d-flex align-items-center mb-2">
+                  <i class="fas fa-leaf text-success me-2 fs-5"></i>
+                  <span class="fw-bold text-success fs-6">Eco: {{ product.eco_score|default(85) }}/100</span>
+                </div>
+              </div>
+              
+              <!-- Actions -->
+              <div class="btn-group-vertical w-100 gap-2">
+                {% if session.user_id and session.user_id != product.user_id %}
+                <button onclick="addToCart({{ product.id }})" class="btn btn-primary-gradient rounded-pill py-2 shadow-lg fw-bold">
+                  <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                </button>
+                <div class="d-grid gap-2">
+                <a href="{{ url_for('my_chats') }}" class="btn btn-outline-success rounded-pill py-2">
+                    <i class="fas fa-comments me-2"></i>Messages
+                  </a>
+                  <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-primary-gradient rounded-pill py-2">
+                    <i class="fas fa-eye me-2"></i>View Details
+                  </a>
+                </div>
+                {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-success-gradient rounded-pill py-2 shadow-lg fw-bold">
+                  <i class="fas fa-sign-in-alt me-2"></i>Login to Buy
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      
+      <!-- Infinite Scroll Sentinel -->
+      <div class="infinite-scroll-sentinel text-center py-5 my-5">
+        <div class="loading-spinner mx-auto"></div>
+        <p class="mt-3 text-muted">Loading more premium items...</p>
+      </div>
+      
+      {% if not products %}
+      <div class="col-12 text-center py-8">
+        <div class="glass card shadow-glass rounded-5 p-8 mx-auto" style="max-width: 500px;">
+          <i class="fas fa-inbox fa-4x text-muted mb-4 opacity-50"></i>
+          <h3 class="fw-bold text-primary-gradient mb-3">No Items Yet</h3>
+          <p class="lead text-muted mb-4">Premium sustainable products coming soon!</p>
+          <a href="{{ url_for('buy_items') }}" class="btn btn-primary-gradient rounded-pill px-6 py-3 shadow-lg">
+            <i class="fas fa-redo me-2"></i>Refresh
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Quick View Modal -->
+<div class="modal fade" id="quickViewModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content glass shadow-glass rounded-5 border-0">
+      <div class="modal-header border-0 pb-0">
+        <div class="d-flex w-100">
+          <h4 class="modal-title fw-bold flex-grow-1" id="qvTitle">Loading...</h4>
+          <button class="btn btn-sm glass p-2 rounded-3" onclick="openQuickView(currentProductId)" title="Refresh">
+            <i class="fas fa-sync-alt"></i>
+          </button>
+          <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="modal"></button>
+        </div>
+      </div>
+      <div class="modal-body p-0">
+        <div class="row g-0 h-100">
+          <div class="col-md-5">
+            <div id="qvGallery" class="swiper h-100">
+              <div class="swiper-wrapper"></div>
+              <div class="swiper-button-next qv-next"></div>
+              <div class="swiper-button-prev qv-prev"></div>
+            </div>
+          </div>
+          <div class="col-md-7 p-5">
+            <div class="h2 fw-bold text-primary-gradient mb-4" id="qvPrice">₹0</div>
+            <div class="mb-4">
+              <span id="qvCategory" class="badge bg-gradient-success text-white px-3 py-2 rounded-pill fw-bold"></span>
+              <span id="qvEcoScore" class="badge bg-gradient-info text-white px-3 py-2 rounded-pill fw-bold ms-2"></span>
+            </div>
+            <div class="mb-4">
+              <p class="fs-5 text-secondary mb-0" id="qvDesc"></p>
+            </div>
+            <div class="mb-4 p-4 glass rounded-4">
+              <div class="row text-center">
+                <div class="col-4">
+                  <small class="text-muted d-block">📍 Location</small>
+                  <div class="h6 fw-bold" id="qvLocation"></div>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted d-block">⭐ Eco Score</small>
+                  <div class="h6 fw-bold text-success" id="qvEco"></div>
+                </div>
+                <div class="col-4">
+                  <small class="text-muted d-block">📅 Listed</small>
+                  <div class="h6" id="qvDate"></div>
+                </div>
+              </div>
+            </div>
+            <div class="d-grid gap-3">
+              <button onclick="addToCart(currentProductId)" class="btn btn-primary-gradient rounded-pill py-4 shadow-lg h4 fw-bold">
+                <i class="fas fa-shopping-cart me-3 fs-4"></i>Add to Cart
+              </button>
+              <a id="qvDetailLink" class="btn btn-outline-primary-gradient rounded-pill py-4 shadow-lg h5">
+                <i class="fas fa-arrow-right me-3"></i>View Full Details
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Premium Grid/List Toggle */
+  .product-item { opacity: 0; transform: translateY(30px); transition: all 0.6s ease; }
+  .product-item.fade-in { opacity: 1; transform: translateY(0); }
+  .list-view .product-item { width: 100% !important; }
+  .grid-view .product-item { width: auto !important; }
+  
+  /* Glass Cards */
+  .product-card-premium { transition: var(--transition-slow); background: var(--glass-bg); }
+  .product-card-premium:hover { transform: translateY(-15px) !important; box-shadow: var(--shadow-glass) !important; }
+  .hover-lift:hover { transform: translateY(-8px) scale(1.02) !important; }
+  
+  /* Color-coded Category Badges */
+  .bg-gradient-books { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; }
+  .bg-gradient-clothes { background: linear-gradient(135deg, #ec4899, #be185d) !important; }
+  .bg-gradient-electronics { background: linear-gradient(135deg, #f59e0b, #d97706) !important; }
+  .bg-gradient-household { background: linear-gradient(135deg, #10b981, #047857) !important; }
+  
+  /* Sticky Sidebar */
+  #filterSidebar { transition: all 0.3s ease; }
+  
+  /* Loader */
+  .loading-spinner { width: 50px; height: 50px; border-width: 4px; border-top-color: transparent; }
+  
+  /* Modal Enhancements */
+  #quickViewModal .swiper { height: 100%; }
+  #quickViewModal .swiper-slide img { height: 100%; object-fit: cover; }
+</style>
+
+<script>
+  let currentProductId = 0;
+  
+  // Live Filter Updates
+  document.getElementById('filterForm')?.addEventListener('change', debounce(() => {
+    document.getElementById('filterForm').submit();
+  }, 500));
+  
+  // Grid/List Toggle
+  function toggleView(view) {
+    document.body.className = view === 'grid' ? 'grid-view' : 'list-view';
+    document.getElementById('currentView').value = view;
+    localStorage.setItem('shopView', view);
+  }
+  
+  // Infinite Scroll
+  initInfiniteScroll();
+  
+  // Chip Remove
+  function removeChip(param) {
+    const url = new URL(window.location);
+    url.searchParams.delete(param);
+    window.location = url;
+  }
+  
+  // Quick View
+  function openQuickView(productId) {
+    currentProductId = productId;
+    showToast('Loading quick view...', 'info');
+    
+    fetch(`/api/products/${productId}`)
+      .then(r => r.json())
+      .then(product => {
+        // Populate modal
+        document.getElementById('qvTitle').textContent = product.name;
+        document.getElementById('qvPrice').textContent = `₹${product.price}`;
+        document.getElementById('qvDesc').textContent = product.description || 'No description';
+        document.getElementById('qvLocation').textContent = product.location;
+        document.getElementById('qvEco').textContent = `${product.eco_score || 85}/100`;
+        document.getElementById('qvDate').textContent = new Date(product.created_at).toLocaleDateString();
+        document.getElementById('qvDetailLink').href = `/product/${product.id}`;
+        
+        // Gallery
+        const gallery = new Swiper('#qvGallery', {
+          slidesPerView: 1,
+          navigation: { nextEl: '.qv-next', prevEl: '.qv-prev' },
+          pagination: { el: '.qv-pagination', clickable: true }
+        });
+        
+        const wrapper = document.querySelector('#qvGallery .swiper-wrapper');
+        wrapper.innerHTML = `<div class="swiper-slide"><img src="/static/uploads/${product.image}" class="w-100 h-100 object-cover rounded-3"></div>`;
+        
+        new bootstrap.Modal(document.getElementById('quickViewModal')).show();
+      })
+      .catch(() => showToast('Product not found', 'error'));
+  }
+  
+  // Debounce Utility
+  function debounce(func, wait) {
+    let timeout;
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(timeout);
+        func(...args);
+      };
+      clearTimeout(timeout);
+      timeout = setTimeout(later, wait);
+    };
+  }
+  
+  console.log('🛍️ EcoTrade Premium Shop Loaded!');
+</script>
+
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %} {% block title %}Manage Products - Admin{% endblock %}
+{% block content %}
+<div class="container my-5">
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h1 class="display-4"><i class="fas fa-box"></i> Manage Products</h1>
+    </div>
+    <div class="col-md-4 text-end">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Products Table -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-dark">
+              <tr>
+                <th>ID</th>
+                <th>Product Name</th>
+                <th>Seller</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Rating</th>
+                <th>Created</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for product in products %}
+              <tr>
+                <td>#{{ product['id'] }}</td>
+                <td>{{ product['name'] }}</td>
+                <td>{{ product['username'] }}</td>
+                <td>
+                  <span class="badge bg-info">{{ product['category'] }}</span>
+                </td>
+                <td>₹{{ product['price'] }}</td>
+                <td>
+                  {% if product['avg_rating'] %}
+                  <i class="fas fa-star text-warning"></i>
+                  {{ "%.1f"|format(product['avg_rating']) }} ({{
+                  product['review_count'] }}) {% else %}
+                  <span class="text-muted">No ratings</span>
+                  {% endif %}
+                </td>
+                <td>{{ product['created_at'][:10] }}</td>
+                <td>
+                  <form
+                    method="POST"
+                    action="{{ url_for('admin_remove_product', product_id=product['id']) }}"
+                    style="display: inline"
+                    onsubmit="
+                      return confirm(
+                        'Are you sure you want to remove this product?',
+                      );
+                    "
+                  >
+                    <button type="submit" class="btn btn-sm btn-danger">
+                      <i class="fas fa-trash"></i> Remove
+                    </button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="8" class="text-center text-muted py-3">
+                  No products found
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

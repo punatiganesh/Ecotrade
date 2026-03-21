@@ -1,0 +1,154 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="text-center mb-5">
+        <div class="success-icon mb-4">
+          <i
+            class="fas fa-check-circle text-success"
+            style="font-size: 80px"
+          ></i>
+        </div>
+        <h2 class="mb-3">Order Placed Successfully!</h2>
+        <p class="lead text-muted">
+          Your order has been confirmed and sellers will be notified shortly.
+        </p>
+      </div>
+
+      <!-- Order Summary Card -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="fas fa-receipt"></i> What Happens Next</h5>
+        </div>
+        <div class="card-body">
+          <div class="timeline">
+            <div class="timeline-item mb-4">
+              <div class="timeline-badge bg-success">
+                <i class="fas fa-check"></i>
+              </div>
+              <div class="timeline-content">
+                <h6 class="fw-bold">Order Confirmed</h6>
+                <p class="text-muted small mb-0">
+                  Your order has been placed successfully
+                </p>
+              </div>
+            </div>
+
+            <div class="timeline-item mb-4">
+              <div class="timeline-badge bg-info">
+                <i class="fas fa-comments"></i>
+              </div>
+              <div class="timeline-content">
+                <h6 class="fw-bold">Seller Contact</h6>
+                <p class="text-muted small mb-0">
+                  Sellers are notified and will contact you with delivery
+                  details
+                </p>
+              </div>
+            </div>
+
+            <div class="timeline-item mb-4">
+              <div class="timeline-badge bg-warning">
+                <i class="fas fa-box"></i>
+              </div>
+              <div class="timeline-content">
+                <h6 class="fw-bold">Prepare for Delivery</h6>
+                <p class="text-muted small mb-0">
+                  Items will be prepared for shipping/local pickup
+                </p>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="timeline-badge bg-primary">
+                <i class="fas fa-hands-helping"></i>
+              </div>
+              <div class="timeline-content">
+                <h6 class="fw-bold">Receive & Review</h6>
+                <p class="text-muted small mb-0">
+                  Receive items and rate your experience
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Steps -->
+      <div class="alert alert-info mb-4">
+        <h6 class="fw-bold mb-2"><i class="fas fa-lightbulb"></i> Tips</h6>
+        <ul class="small mb-0">
+          <li>Check your email for order confirmation</li>
+          <li>Monitor your notifications for seller messages</li>
+          <li>Complete payment when seller sends you details</li>
+          <li>Leave feedback after receiving items</li>
+        </ul>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('my_orders') }}" class="btn btn-success btn-lg">
+          <i class="fas fa-list"></i> View My Orders
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left"></i> Continue Shopping
+        </a>
+      </div>
+
+      <!-- Support -->
+      <div class="text-center mt-5 pt-4 border-top">
+        <p class="text-muted small">
+          <i class="fas fa-question-circle"></i> Need help?
+          <a href="#" class="text-decoration-none">Contact Support</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .timeline {
+    position: relative;
+    padding: 0;
+  }
+
+  .timeline-item {
+    display: flex;
+    position: relative;
+    padding-left: 50px;
+  }
+
+  .timeline-item::before {
+    content: "";
+    position: absolute;
+    left: 20px;
+    top: 30px;
+    bottom: -50px;
+    width: 2px;
+    background: #e9ecef;
+  }
+
+  .timeline-item:last-child::before {
+    display: none;
+  }
+
+  .timeline-badge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+  }
+
+  .timeline-content h6 {
+    color: #212529;
+    margin-bottom: 5px;
+  }
+</style>
+{% endblock %}

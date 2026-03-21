@@ -1,0 +1,121 @@
+{% extends "base.html" %} {% block title %}Subscriptions - Admin{% endblock %}
+{% block content %}
+<div class="container my-5">
+  <div class="row mb-4">
+    <div class="col-md-8">
+      <h1 class="display-4">
+        <i class="fas fa-crown"></i> Subscription Statistics
+      </h1>
+    </div>
+    <div class="col-md-4 text-end">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Active Subscriptions</h5>
+          <h2 class="text-primary">{{ active_subscriptions }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">Subscription Revenue</h5>
+          <h2 class="text-success">
+            ₹{{ "%.2f"|format(subscriptions_revenue) }}
+          </h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan Breakdown -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header bg-dark text-white">
+          <h5 class="card-title mb-0">Subscription by Plan</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Plan Name</th>
+                <th>Active Users</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for plan in plan_stats %}
+              <tr>
+                <td>{{ plan['plan_name'] }}</td>
+                <td>
+                  <span class="badge bg-primary">{{ plan['count'] }}</span>
+                </td>
+                <td>₹{{ plan['revenue'] }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="3" class="text-center text-muted py-3">
+                  No subscriptions yet
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Subscriptions -->
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header bg-dark text-white">
+          <h5 class="card-title mb-0">Recent Subscriptions</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Email</th>
+                <th>Plan</th>
+                <th>Price</th>
+                <th>Expires</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sub in recent_subscriptions %}
+              <tr>
+                <td>#{{ sub['id'] }}</td>
+                <td>{{ sub['username'] }}</td>
+                <td>{{ sub['email'] }}</td>
+                <td>{{ sub['plan_name'] }}</td>
+                <td>₹{{ sub['price'] }}</td>
+                <td>{{ sub['expiry_date'][:10] }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="text-center text-muted py-3">
+                  No subscriptions yet
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

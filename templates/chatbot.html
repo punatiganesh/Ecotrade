@@ -1,0 +1,454 @@
+<!-- AI Chatbot UI -->
+<div id="ai-chatbot-container" class="chatbot-container">
+  <!-- Floating Button -->
+  <button id="chatbot-toggle" class="chatbot-toggle">
+    <i class="fas fa-robot"></i>
+    <span class="ms-2 d-none d-md-inline">Ask EcoBot</span>
+  </button>
+
+  <!-- Chat Window -->
+  <div id="chatbot-window" class="chatbot-window" style="display: none">
+    <div class="chatbot-header">
+      <div class="d-flex align-items-center">
+        <div class="chatbot-avatar">
+          <i class="fas fa-leaf"></i>
+        </div>
+        <div class="ms-2">
+          <h6 class="mb-0">EcoBot Assistant</h6>
+          <small>Sustainability Expert</small>
+        </div>
+      </div>
+      <button id="chatbot-close" class="btn-close btn-close-white"></button>
+    </div>
+
+    <div id="chatbot-messages" class="chatbot-messages">
+      <div class="message ai-message">
+        Hi! I'm EcoBot. How can I help you with your sustainable trading today?
+      </div>
+    </div>
+
+    <div id="chatbot-loading" class="chatbot-loading" style="display: none">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <div class="chatbot-input-area">
+      <input
+        type="file"
+        id="chatbot-file-input"
+        style="display: none"
+        accept="image/*"
+      />
+      <button
+        id="chatbot-upload-btn"
+        class="chatbot-icon-btn"
+        title="Upload photo"
+      >
+        <i class="fas fa-camera"></i>
+      </button>
+      <input
+        type="text"
+        id="chatbot-input"
+        placeholder="Ask about sustainability..."
+        aria-label="Chat input"
+      />
+      <button id="chatbot-send">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .chatbot-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 9999;
+    font-family: "Inter", sans-serif;
+  }
+
+  .chatbot-toggle {
+    background-color: #2e7d32;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 50px;
+    box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+  }
+
+  .chatbot-toggle:hover {
+    transform: scale(1.05);
+    background-color: #1b5e20;
+  }
+
+  .chatbot-window {
+    width: 350px;
+    height: 500px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(46, 125, 50, 0.1);
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .chatbot-header {
+    background-color: #2e7d32;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chatbot-avatar {
+    width: 35px;
+    height: 35px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chatbot-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background-color: #f5f7f5;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .message {
+    max-width: 85%;
+    padding: 10px 15px;
+    border-radius: 15px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .ai-message {
+    background: white;
+    color: #1b2d1b;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+  }
+
+  .user-message {
+    background: #2e7d32;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+  }
+
+  .chatbot-input-area {
+    padding: 12px 15px;
+    background: white;
+    border-top: 1px solid #eee;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chatbot-icon-btn {
+    background: none;
+    border: none;
+    color: #2e7d32;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px;
+    transition:
+      transform 0.2s,
+      color 0.2s;
+  }
+
+  .chatbot-icon-btn:hover {
+    transform: scale(1.1);
+    color: #1b5e20;
+  }
+
+  .chatbot-input-area input[type="text"] {
+    flex: 1;
+    border: none;
+    background: #f0f2f0;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  .chatbot-send {
+    background: transparent;
+    color: #2e7d32;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.2s;
+    padding: 5px;
+  }
+
+  .chatbot-send:hover {
+    transform: scale(1.1);
+  }
+
+  .chatbot-loading {
+    padding: 0 20px 10px;
+    display: flex;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+    background: #81c784;
+    border-radius: 50%;
+    animation: bounce 1.4s infinite ease-in-out both;
+  }
+
+  .dot:nth-child(1) {
+    animation-delay: -0.32s;
+  }
+  .dot:nth-child(2) {
+    animation-delay: -0.16s;
+  }
+
+  @keyframes bounce {
+    0%,
+    80%,
+    100% {
+      transform: scale(0);
+    }
+    40% {
+      transform: scale(1);
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const toggleBtn = document.getElementById("chatbot-toggle");
+    const closeBtn = document.getElementById("chatbot-close");
+    const chatWindow = document.getElementById("chatbot-window");
+    const sendBtn = document.getElementById("chatbot-send");
+    const inputField = document.getElementById("chatbot-input");
+    const messagesContainer = document.getElementById("chatbot-messages");
+    const loadingIndicator = document.getElementById("chatbot-loading");
+    const uploadBtn = document.getElementById("chatbot-upload-btn");
+    const fileInput = document.getElementById("chatbot-file-input");
+
+    let currentProductId = null;
+
+    // Detect product ID from URL if on product page
+    const pathParts = window.location.pathname.split("/");
+    if (pathParts.includes("product")) {
+      currentProductId = pathParts[pathParts.indexOf("product") + 1];
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      chatWindow.style.display = "flex";
+      toggleBtn.style.display = "none";
+    });
+
+    closeBtn.addEventListener("click", () => {
+      chatWindow.style.display = "none";
+      toggleBtn.style.display = "flex";
+    });
+
+    function appendMessage(role, content, options = {}) {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `message ${role}-message`;
+
+      if (options.html) {
+        msgDiv.innerHTML = content;
+      } else {
+        msgDiv.textContent = content;
+      }
+
+      if (options.timestamp) {
+        const ts = document.createElement("div");
+        ts.style.fontSize = "0.7rem";
+        ts.style.opacity = "0.7";
+        ts.style.marginTop = "4px";
+        ts.textContent = options.timestamp;
+        msgDiv.appendChild(ts);
+      }
+
+      messagesContainer.appendChild(msgDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function renderCard(card) {
+      const cardDiv = document.createElement("div");
+      cardDiv.className = "message ai-message";
+      cardDiv.style.maxWidth = "100%";
+      cardDiv.style.padding = "8px";
+      cardDiv.style.background = "#fff";
+      cardDiv.style.border = "1px solid #ddd";
+      cardDiv.style.borderRadius = "10px";
+      cardDiv.innerHTML = `
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <img src="${card.image}" style="width:60px;height:60px;object-fit:cover;border-radius:8px;" />
+                    <div style="flex:1;">
+                        <div style="font-weight:600;">${card.title}</div>
+                        <div style="color:#2E7D32;font-weight:700;">₹${card.price}</div>
+                        <a href="${card.url}" style="color:#1b5e20;text-decoration:none;">View product</a>
+                    </div>
+                </div>
+            `;
+      messagesContainer.appendChild(cardDiv);
+    }
+
+    function renderQuickButtons(buttons) {
+      const btnWrap = document.createElement("div");
+      btnWrap.className = "message ai-message";
+      btnWrap.style.display = "flex";
+      btnWrap.style.flexWrap = "wrap";
+      btnWrap.style.gap = "6px";
+      btnWrap.style.background = "#e9f4ea";
+      btnWrap.style.padding = "8px";
+      btnWrap.style.borderRadius = "10px";
+
+      buttons.forEach((btn) => {
+        const b = document.createElement("button");
+        b.className = "btn btn-sm btn-outline-success";
+        b.textContent = btn.label;
+        b.style.margin = "2px";
+        b.onclick = () => {
+          if (btn.action === "browse_products") {
+            window.location.href = "/buy-items";
+          } else if (btn.action === "sell_item") {
+            window.location.href = "/add-product";
+          } else if (btn.action === "my_orders") {
+            window.location.href = "/my-orders";
+          } else if (btn.action === "subscription_plans") {
+            window.location.href = "/subscription-plans";
+          } else if (btn.action === "contact_seller") {
+            window.location.href = "/my-chats";
+          }
+        };
+        btnWrap.appendChild(b);
+      });
+      messagesContainer.appendChild(btnWrap);
+    }
+
+    async function handleSend() {
+      const question = inputField.value.trim();
+      if (!question) return;
+
+      appendMessage("user", question, {
+        timestamp: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      });
+      inputField.value = "";
+      loadingIndicator.style.display = "flex";
+
+      try {
+        const response = await fetch("/ai-chatbot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: question,
+            product_id: currentProductId,
+          }),
+        });
+        const data = await response.json();
+        loadingIndicator.style.display = "none";
+        appendMessage("ai", data.answer, {
+          timestamp: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
+        });
+        if (data.cards && data.cards.length) {
+          data.cards.forEach(renderCard);
+        }
+        if (data.quick_buttons && data.quick_buttons.length) {
+          renderQuickButtons(data.quick_buttons);
+        }
+      } catch (error) {
+        loadingIndicator.style.display = "none";
+        appendMessage(
+          "ai",
+          "Sorry, I'm having trouble connecting right now. Please try again later!",
+          {
+            timestamp: new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          },
+        );
+      }
+    }
+
+    uploadBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", async function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      // Simple visual feedback: show message that image is being uploaded
+      appendMessage("user", "Checking this image...");
+      loadingIndicator.style.display = "flex";
+
+      const formData = new FormData();
+      formData.append("image", file);
+
+      try {
+        const response = await fetch("/ai-chatbot/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+        loadingIndicator.style.display = "none";
+
+        if (data.image_url) {
+          const imgDiv = document.createElement("div");
+          imgDiv.className = "message user-message";
+          imgDiv.innerHTML = `<img src="${data.image_url}" style="max-width: 100%; border-radius: 10px; margin-bottom: 5px;"><br>Uploaded image`;
+          messagesContainer.appendChild(imgDiv);
+        }
+
+        appendMessage("ai", data.answer);
+      } catch (error) {
+        loadingIndicator.style.display = "none";
+        appendMessage(
+          "ai",
+          "Sorry, I couldn't process that photo. Let's try chatting instead!",
+        );
+      }
+
+      // Reset input
+      this.value = "";
+    });
+
+    sendBtn.addEventListener("click", handleSend);
+    inputField.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") handleSend();
+    });
+  });
+</script>

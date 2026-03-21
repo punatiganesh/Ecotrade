@@ -1,0 +1,95 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container my-5">
+  <div class="row">
+    <div class="col-12">
+      <h1 class="mb-4"><i class="fas fa-comments"></i> My Messages</h1>
+    </div>
+  </div>
+
+  {% if conversations %}
+  <div class="row">
+    {% for chat in conversations %}
+    <div class="col-md-6 col-lg-4 mb-4">
+      <div class="card h-100 shadow-sm">
+        {% if chat.product_image %}
+        <img
+          src="{{ url_for('static', filename='uploads/' + chat.product_image) }}"
+          class="card-img-top"
+          alt="{{ chat.product_name }}"
+          style="height: 150px; object-fit: cover"
+        />
+        {% else %}
+        <div
+          class="card-img-top bg-light d-flex align-items-center justify-content-center"
+          style="height: 150px"
+        >
+          <i class="fas fa-image text-muted fa-3x"></i>
+        </div>
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title">{{ chat.product_name }}</h5>
+          <p class="text-muted small">
+            <i class="fas fa-user"></i> {{ chat.other_username }}
+          </p>
+          {% if chat.last_message_time %}
+          <p class="text-muted small">
+            <i class="fas fa-clock"></i> {{ chat.last_message_time[:16] }}
+          </p>
+          {% endif %}
+        </div>
+        <div class="card-footer bg-white">
+          <a
+            href="{{ url_for('chat', conversation_id=chat.id) }}"
+            class="btn btn-primary btn-sm w-100"
+          >
+            <i class="fas fa-comments"></i> Open Chat
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="row">
+    <div class="col-12 text-center py-5">
+      <i class="fas fa-comments fa-5x text-muted mb-3"></i>
+      <h3 class="text-muted">No Messages Yet</h3>
+      <p class="text-muted">
+        Start a conversation by clicking "Chat with Seller" on any product!
+      </p>
+      <a href="{{ url_for('buy_items') }}" class="btn btn-success mt-3">
+        <i class="fas fa-shopping-bag"></i> Browse Products
+      </a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  // Refresh notification badge on messages page load
+  function refreshNotificationBadge() {
+    fetch('{{ url_for("get_notifications_json") }}')
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          const bellBadge = document.getElementById("bell-badge");
+          const dropdownBadge = document.getElementById("notification-badge");
+
+          if (data.unread_count > 0) {
+            if (bellBadge) bellBadge.textContent = data.unread_count;
+            if (bellBadge) bellBadge.style.display = "inline";
+            if (dropdownBadge) dropdownBadge.textContent = data.unread_count;
+            if (dropdownBadge) dropdownBadge.style.display = "inline";
+          } else {
+            if (bellBadge) bellBadge.style.display = "none";
+            if (dropdownBadge) dropdownBadge.style.display = "none";
+          }
+        }
+      })
+      .catch((error) => console.error("Error refreshing badge:", error));
+  }
+
+  // Refresh badge when page loads
+  refreshNotificationBadge();
+</script>
+{% endblock %}

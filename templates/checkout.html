@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Checkout - EcoTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h4 class="fw-bold mb-4">Shipping & Billing</h4>
+                <form id="checkout-form">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-control rounded-pill" value="{{ session.get('username') }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Shipping Address</label>
+                            <textarea class="form-control rounded-4" rows="3" placeholder="Street address, city, zip code..." required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control rounded-pill" placeholder="+1 (555) 000-0000" required>
+                        </div>
+                    </div>
+
+                    <h4 class="fw-bold mt-5 mb-4">Payment Method</h4>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <div class="form-check p-3 border rounded-4 mb-2">
+                                <input class="form-check-input ms-0 me-3" type="radio" name="payment" id="payment-card" checked>
+                                <label class="form-check-label fw-bold d-block" for="payment-card">
+                                    <i class="fas fa-credit-card me-2 text-success"></i>Credit / Debit Card
+                                </label>
+                            </div>
+                            <div class="form-check p-3 border rounded-4 mb-2">
+                                <input class="form-check-input ms-0 me-3" type="radio" name="payment" id="payment-upi">
+                                <label class="form-check-label fw-bold d-block" for="payment-upi">
+                                    <i class="fas fa-mobile-alt me-2 text-success"></i>UPI (GPAY, Paytm, PhonePe)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px;">
+                <h4 class="fw-bold mb-4">Your Order</h4>
+                <div class="mb-4">
+                    {% for product in products %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ url_for('static', filename='uploads/' + product.image) if '/' not in product.image else product.image }}" class="rounded-3 me-3" width="50" style="height: 50px; object-fit: cover;">
+                            <div>
+                                <h6 class="mb-0 fw-bold">{{ product.name }}</h6>
+                                <small class="text-muted">{{ product.category }}</small>
+                            </div>
+                        </div>
+                        <span class="fw-bold text-success">${{ "%.2f"|format(product.price) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold h5">Total Amount</span>
+                    <span class="fw-bold h4 text-success">${{ "%.2f"|format(total) }}</span>
+                </div>
+
+                <form action="{{ url_for('checkout') }}" method="POST">
+                    <button type="submit" class="btn btn-success btn-lg w-100 rounded-pill fw-bold py-3">
+                        Place Order (Total: ${{ "%.2f"|format(total) }})
+                    </button>
+                </form>
+                
+                <p class="text-center text-muted small mt-4">
+                    <i class="fas fa-shield-alt me-1"></i>Secure checkout by EcoTrade
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

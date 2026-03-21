@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart - EcoTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="fw-bold mb-4"><i class="fas fa-shopping-cart text-success me-2"></i>Your Shopping Cart</h2>
+    
+    {% if products %}
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+                <div class="list-group list-group-flush">
+                    {% for product in products %}
+                    <div class="list-group-item p-3 border-0 border-bottom">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 col-3">
+                                <img src="{{ url_for('static', filename='uploads/' + product.image) if '/' not in product.image else product.image }}" class="rounded-3 shadow-sm w-100" style="height: 70px; object-fit: cover;" alt="{{ product.name }}">
+                            </div>
+                            <div class="col-md-6 col-9">
+                                <h5 class="mb-1 fw-bold">{{ product.name }}</h5>
+                                <p class="text-muted small mb-0">Category: {{ product.category }}</p>
+                            </div>
+                            <div class="col-md-2 col-6 text-md-center">
+                                <span class="fw-bold h5 text-success">${{ "%.2f"|format(product.price) }}</span>
+                            </div>
+                            <div class="col-md-2 col-6 text-end">
+                                <form action="{{ url_for('remove_from_cart', product_id=product.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                        <i class="fas fa-trash-alt me-1"></i>Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <a href="{{ url_for('index') }}" class="btn btn-link text-success text-decoration-none">
+                <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+            </a>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px;">
+                <h5 class="fw-bold mb-4">Order Summary</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span>
+                    <span>${{ "%.2f"|format(total) }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Shipping</span>
+                    <span class="text-success">Free</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold">Total</span>
+                    <span class="fw-bold h4 text-success">${{ "%.2f"|format(total) }}</span>
+                </div>
+                
+                <a href="{{ url_for('checkout') }}" class="btn btn-success btn-lg w-100 rounded-pill fw-bold py-3 shadow-sm">
+                    Proceed to Checkout
+                </a>
+                
+                <div class="mt-4 text-center">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" height="20" alt="PayPal" class="mx-2">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" height="15" alt="Visa" class="mx-2">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" height="20" alt="Mastercard" class="mx-2">
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center p-5 bg-light rounded-4 border">
+        <div class="mb-4">
+            <i class="fas fa-shopping-basket display-1 text-muted opacity-50"></i>
+        </div>
+        <h3>Your cart is empty</h3>
+        <p class="text-muted mb-4">Looks like you haven't added anything to your cart yet.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-success btn-lg rounded-pill px-5 fw-bold">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container my-5">
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <h1 class="mb-2">
+        <i class="fas fa-leaf text-success"></i> Our Sustainability Impact
+      </h1>
+      <p class="text-muted lead">
+        EcoTrade is building a sustainable future through circular commerce.
+        Every product exchanged on our platform saves resources and reduces
+        waste.
+      </p>
+    </div>
+  </div>
+
+  <!-- Impact Statistics -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 text-center impact-card">
+        <div class="card-body">
+          <div class="stat-icon mb-3">
+            <i class="fas fa-recycle fa-3x text-success"></i>
+          </div>
+          <h5 class="card-title">Products Reused</h5>
+          <h2 class="stat-value text-success">{{ stats.products_reused }}</h2>
+          <p class="text-muted small">Instead of landfill</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 text-center impact-card">
+        <div class="card-body">
+          <div class="stat-icon mb-3">
+            <i class="fas fa-trash-alt fa-3x text-warning"></i>
+          </div>
+          <h5 class="card-title">Waste Reduced</h5>
+          <h2 class="stat-value text-warning">
+            {{ stats.waste_reduced_kg }} kg
+          </h2>
+          <p class="text-muted small">From landfills</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 text-center impact-card">
+        <div class="card-body">
+          <div class="stat-icon mb-3">
+            <i class="fas fa-cloud fa-3x" style="color: #87ceeb"></i>
+          </div>
+          <h5 class="card-title">Carbon Saved</h5>
+          <h2 class="stat-value text-info">{{ stats.carbon_saved_kg }} kg</h2>
+          <p class="text-muted small">CO₂ equivalent</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+      <div class="card border-0 shadow-sm h-100 text-center impact-card">
+        <div class="card-body">
+          <div class="stat-icon mb-3">
+            <i class="fas fa-users fa-3x text-primary"></i>
+          </div>
+          <h5 class="card-title">Active Users</h5>
+          <h2 class="stat-value text-primary">{{ stats.active_users }}</h2>
+          <p class="text-muted small">Building change together</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Insights -->
+  <div class="row g-4 mb-5">
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-tree"></i> Environmental Equivalent
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="insight-item mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span><strong>Trees Equivalent</strong></span>
+              <span class="badge bg-success"
+                >{{ insights.equivalent_trees|int }}</span
+              >
+            </div>
+            <p class="text-muted small">
+              Carbon saved equals the annual absorption of {{
+              insights.equivalent_trees|int }} mature trees
+            </p>
+          </div>
+
+          <div class="insight-item mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span><strong>Fuel Saved</strong></span>
+              <span class="badge bg-info"
+                >{{ insights.fuel_savings_liters|int }} L</span
+              >
+            </div>
+            <p class="text-muted small">
+              Equivalent to fuel not burned from {{
+              (insights.fuel_savings_liters|int / 50)|int }} cars annual usage
+            </p>
+          </div>
+
+          <div class="insight-item">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span><strong>Landfill Space</strong></span>
+              <span class="badge bg-warning"
+                >{{ "%.1f"|format(insights.landfill_space_saved) }} tons</span
+              >
+            </div>
+            <p class="text-muted small">
+              Space saved in landfills by keeping products in circulation
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-info-circle"></i> How EcoTrade Works
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="sustainability-step mb-3">
+            <div class="step-number">1</div>
+            <div>
+              <strong>Extend Product Life</strong>
+              <p class="text-muted small">
+                Buyers find second-hand products in excellent condition,
+                extending their useful life.
+              </p>
+            </div>
+          </div>
+
+          <div class="sustainability-step mb-3">
+            <div class="step-number">2</div>
+            <div>
+              <strong>Reduce Manufacturing Demand</strong>
+              <p class="text-muted small">
+                Every used product sold means less new manufacturing is needed,
+                saving resources.
+              </p>
+            </div>
+          </div>
+
+          <div class="sustainability-step mb-3">
+            <div class="step-number">3</div>
+            <div>
+              <strong>Divert from Landfills</strong>
+              <p class="text-muted small">
+                Products stay out of landfills where they would take years to
+                decompose.
+              </p>
+            </div>
+          </div>
+
+          <div class="sustainability-step">
+            <div class="step-number">4</div>
+            <div>
+              <strong>Save Carbon</strong>
+              <p class="text-muted small">
+                Reduced manufacturing and transportation mean less CO₂
+                emissions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call to Action -->
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="card bg-light border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+          <h4 class="mb-3">Join the Sustainable Commerce Movement</h4>
+          <p class="text-muted mb-4">
+            Every product exchanged on EcoTrade reduces waste and protects our
+            planet. Be part of the change!
+          </p>
+          <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('buy_items') }}" class="btn btn-success btn-lg">
+              <i class="fas fa-shopping-bag"></i> Start Buying Sustainable
+              Products
+            </a>
+            <a
+              href="{{ url_for('add_product') }}"
+              class="btn btn-outline-success btn-lg"
+            >
+              <i class="fas fa-plus"></i> Sell Your Used Items
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .impact-card {
+    transition: transform 0.3s ease-in-out;
+  }
+
+  .impact-card:hover {
+    transform: translateY(-5px);
+  }
+
+  .stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+  }
+
+  .sustainability-step {
+    display: flex;
+    gap: 15px;
+  }
+
+  .step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background-color: #667eea;
+    color: white;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+
+  .insight-item {
+    padding-bottom: 15px;
+  }
+</style>
+{% endblock %}

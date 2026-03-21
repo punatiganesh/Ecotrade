@@ -1,0 +1,378 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container my-4">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+      <!-- Chat Card -->
+      <div
+        class="card shadow-lg"
+        style="height: 90vh; display: flex; flex-direction: column"
+      >
+        <!-- Chat Header -->
+        <div class="card-header bg-primary text-white border-bottom-2">
+          <div class="row align-items-center g-0">
+            <div class="col">
+              <div class="d-flex align-items-center">
+                <div
+                  class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center me-3"
+                  style="width: 40px; height: 40px; font-weight: bold"
+                >
+                  {{ other_user.username[0].upper() }}
+                </div>
+                <div>
+                  <h5 class="mb-0">{{ other_user.username }}</h5>
+                  <small>{{ product.name }}</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-auto">
+              <a
+                href="{{ url_for('product_detail', product_id=product.id) }}"
+                class="btn btn-sm btn-light"
+                title="View Product"
+              >
+                <i class="fas fa-box"></i>
+              </a>
+              <a
+                href="{{ url_for('dashboard') }}"
+                class="btn btn-sm btn-light ms-2"
+                title="Back to Dashboard"
+              >
+                <i class="fas fa-times"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Messages Container -->
+        <div
+          class="card-body flex-grow-1 d-flex flex-column position-relative"
+          style="
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            overflow-y: auto;
+            padding: 20px;
+          "
+        >
+          <div
+            id="chatMessages"
+            class="flex-grow-1 d-flex flex-column justify-content-end"
+          >
+            {% if messages %} {% for message in messages %}
+            <div
+              class="message-item mb-3"
+              data-message-id="{{ message.id }}"
+              data-sender-id="{{ message.sender_id }}"
+            >
+              {% if message.sender_id == current_user_id %}
+              <!-- User's Message (Right) -->
+              <div class="d-flex justify-content-end">
+                <div class="d-flex flex-column align-items-end">
+                  <div
+                    class="bg-success text-white p-3 rounded-3 shadow-sm"
+                    style="
+                      max-width: 70%;
+                      word-wrap: break-word;
+                      border-radius: 20px 20px 6px 20px;
+                    "
+                  >
+                    <p class="mb-1">{{ message.message_text | safe }}</p>
+                  </div>
+                  <small class="text-muted mt-1" style="font-size: 0.75rem">
+                    {{ message.timestamp[11:16] if message.timestamp else
+                    'Unknown time' }}
+                  </small>
+                </div>
+              </div>
+              {% else %}
+              <!-- Other User's Message (Left) -->
+              <div class="d-flex justify-content-start">
+                <div class="d-flex flex-column align-items-start">
+                  <div
+                    class="bg-light border text-dark p-3 rounded-3 shadow-sm"
+                    style="
+                      max-width: 70%;
+                      word-wrap: break-word;
+                      border-radius: 20px 20px 20px 6px;
+                    "
+                  >
+                    <p class="mb-1">{{ message.message_text | safe }}</p>
+                  </div>
+                  <small class="text-muted mt-1" style="font-size: 0.75rem">
+                    {{ message.username }} • {{ message.timestamp[11:16] if
+                    message.timestamp else 'Unknown time' }}
+                  </small>
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            {% endfor %} {% else %}
+            <div
+              class="text-center text-muted py-5 flex-grow-1 d-flex flex-column justify-content-center"
+            >
+              <i class="fas fa-comments fa-3x mb-3 opacity-50"></i>
+              <p class="mb-0">No messages yet. Start the conversation!</p>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Typing indicator -->
+          <div id="typingIndicator" class="d-none p-3">
+            <div class="d-flex align-items-center">
+              <div
+                class="bg-light rounded-circle me-2"
+                style="width: 32px; height: 32px"
+              ></div>
+              <span class="text-muted"
+                ><strong>{{ other_user.username }}</strong> is typing...</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Message Input -->
+        {% if session.user_id %}
+        <div class="card-footer bg-white border-top p-3">
+          <form id="chatForm" class="d-flex gap-2">
+            <textarea
+              class="form-control flex-grow-1"
+              id="messageInput"
+              name="message_text"
+              placeholder="Type your message..."
+              rows="1"
+              style="resize: none; min-height: 44px; max-height: 120px"
+              required
+              maxlength="1000"
+            ></textarea>
+            <button
+              class="btn btn-success"
+              type="submit"
+              id="sendBtn"
+              style="width: 50px; flex-shrink: 0"
+            >
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </form>
+          <small class="text-muted d-block mt-1" id="charCount"></small>
+        </div>
+        {% else %}
+        <div class="card-footer bg-white text-center border-top p-3">
+          <a href="{{ url_for('login') }}" class="btn btn-primary"
+            >Login to Chat</a
+          >
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Product Info Card -->
+      <div class="card mt-4 shadow-sm">
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <h6 class="text-muted mb-0">Product</h6>
+              <p class="mb-0 fw-bold">{{ product.name }}</p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted mb-0">Price</h6>
+              <p class="mb-0 fw-bold">₹{{ "%.2f"|format(product.price) }}</p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted mb-0">Location</h6>
+              <p class="mb-0">{{ product.location or 'Not specified' }}</p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted mb-0">Category</h6>
+              <p class="mb-0">{{ product.category }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #chatMessages {
+    scrollbar-width: thin;
+    scrollbar-color: #adb5bd transparent;
+  }
+  #chatMessages::-webkit-scrollbar {
+    width: 6px;
+  }
+  #chatMessages::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  #chatMessages::-webkit-scrollbar-thumb {
+    background: #adb5bd;
+    border-radius: 3px;
+  }
+  #chatMessages::-webkit-scrollbar-thumb:hover {
+    background: #6c757d;
+  }
+
+  #messageInput:focus {
+    border-color: #28a745 !important;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+  }
+
+  .card {
+    border: none;
+  }
+  .card-header {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding-left: 0;
+      padding-right: 0;
+    }
+    .card {
+      border-radius: 0;
+      margin: 0;
+      height: 100vh;
+    }
+  }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+  $(document).ready(function() {
+    const chatMessages = $('#chatMessages');
+    const messageInput = $('#messageInput');
+    const sendBtn = $('#sendBtn');
+    const chatForm = $('#chatForm');
+    const charCount = $('#charCount');
+    const currentUserId = {{ current_user_id }};
+    const productId = {{ product.id }};
+    const conversationId = {{ conversation.id }};
+    const otherUserId = {{ other_user.id }};
+
+    let isTyping = false;
+    let lastMessageId = {{ (messages|last).id if messages else 0 }};
+
+    // Auto-expand textarea
+    messageInput.on('input', function() {
+      $(this).css('height', 'auto');
+      $(this).css('height', Math.min(this.scrollHeight, 120) + 'px');
+
+      const chars = this.value.length;
+      charCount.text(chars > 0 ? chars + '/1000' : '');
+
+      // Typing indicator
+      if (chars > 0 && !isTyping) {
+        isTyping = true;
+        fetch('/api/send_typing', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversation_id: conversationId, typing: true })
+        });
+      } else if (chars === 0 && isTyping) {
+        isTyping = false;
+        fetch('/api/send_typing', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ conversation_id: conversationId, typing: false })
+        });
+      }
+    });
+
+    // Send message
+    chatForm.submit(function(e) {
+      e.preventDefault();
+      const messageText = messageInput.val().trim();
+      if (!messageText) return;
+
+      sendBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+
+      $.ajax({
+        url: '{{ url_for("send_message") }}',
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify({
+          conversation_id: conversationId,
+          message_text: messageText
+        }),
+        success: function(data) {
+          if (data.success) {
+            messageInput.val('').css('height', '44px');
+            charCount.text('');
+            // Optional: The message might be rendered by the auto-refresh immediately,
+            // but we can proactively append it here for instant feedback.
+            addMessage(data.message, true);
+            lastMessageId = data.message.id || lastMessageId;
+          } else {
+            alert('Error: ' + (data.error || 'Failed to send'));
+          }
+        },
+        error: function(xhr, status, error) {
+          console.error("AJAX Error:", status, error);
+          console.error("Response:", xhr.responseText);
+          alert('Network error. Please try again.');
+        },
+        complete: function() {
+          sendBtn.prop('disabled', false).html('<i class="fas fa-paper-plane"></i>');
+        }
+      });
+    });
+
+    // Add single message to chat
+    function addMessage(message, scrollToBottom = true) {
+      // Create a fallback for message username depending on structure
+      const msgSenderName = message.sender_name || message.sender || 'You';
+      const msgText = message.message_text || message.text;
+      const isOwn = message.sender_id == currentUserId || message.is_own === true;
+      const msgTimestamp = typeof message.timestamp === 'string' ? message.timestamp.substring(11,16) : '';
+
+      const messageHTML = `
+        <div class="message-item mb-3" data-message-id="${message.id}" data-sender-id="${message.sender_id}">
+          <div class="d-flex justify-content-${isOwn ? 'end' : 'start'}">
+            <div class="d-flex flex-column align-items-${isOwn ? 'end' : 'start'}">
+              <div class="bg-${isOwn ? 'success text-white' : 'light border text-dark'} p-3 rounded-3 shadow-sm"
+                   style="max-width: 70%; word-wrap: break-word; border-radius: ${isOwn ? '20px 20px 6px 20px' : '20px 20px 20px 6px'};">
+                <p class="mb-1">${escapeHtml(msgText)}</p>
+              </div>
+              <small class="text-muted mt-1" style="font-size: 0.75rem">
+                ${!isOwn ? escapeHtml(msgSenderName) + ' • ' : ''}${msgTimestamp}
+              </small>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Remove no messages placeholder
+      $('.text-center.text-muted', chatMessages).remove();
+
+      chatMessages.append(messageHTML);
+      if (scrollToBottom) {
+        chatMessages.scrollTop(chatMessages[0].scrollHeight);
+      }
+    }
+
+    // Load new messages
+    function loadNewMessages() {
+      $.getJSON('{{ url_for("get_messages_json", conversation_id=conversation.id) }}?since=' + lastMessageId)
+      .done(function(data) {
+        if (data.success && data.messages) {
+          data.messages.forEach(function(message) {
+            if (message.id > lastMessageId) {
+              addMessage(message);
+              lastMessageId = message.id;
+            }
+          });
+        }
+      });
+    }
+
+    // Auto-refresh every 2 seconds
+    setInterval(loadNewMessages, 2000);
+
+    // Initial scroll to bottom
+    chatMessages.scrollTop(chatMessages[0].scrollHeight);
+
+    // Escape HTML
+    function escapeHtml(text) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+  });
+</script>
+{% endblock %}

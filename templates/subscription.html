@@ -1,0 +1,328 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container my-5">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <h1 class="mb-4 text-center">
+        <i class="fas fa-crown text-warning"></i> Subscription Plans
+      </h1>
+      <p class="text-center text-muted mb-5">
+        Choose a plan that suits your selling needs. Unlock unlimited listing
+        and priority visibility.
+      </p>
+
+      {% if user_subscription %}
+      <div class="alert alert-info mb-4">
+        <i class="fas fa-check-circle"></i>
+        <strong>Active Subscription:</strong> You are currently subscribed to
+        <strong>{{ user_subscription['plan_name'] }}</strong> <br /><small
+          >Valid until {{ user_subscription['expiry_date'][:10] }}</small
+        >
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Subscription Plans Cards -->
+  <div class="row mt-5">
+    {% for plan_id, plan in plans.items() %}
+    <div class="col-md-6 mb-4">
+      <div
+        class="card h-100 shadow-sm {% if plan_id == 'premium' %}border-warning{% endif %} {% if plan_id == 'free' %}border-success{% endif %}"
+      >
+        {% if plan_id == 'premium' %}
+        <div class="card-header bg-warning text-dark">
+          <span class="badge badge-warning">Popular</span>
+        </div>
+        {% elif plan_id == 'free' %}
+        <div class="card-header bg-success text-white">
+          <span class="badge badge-success">FREE</span>
+        </div>
+        {% endif %}
+        <div class="card-body">
+          <h5 class="card-title">{{ plan['name'] }}</h5>
+          <div class="price-display mb-3">
+            {% if plan['price'] == 0 %}
+            <span class="display-5 text-success">FREE</span>
+            {% else %}
+            <span class="display-5 text-success">₹{{ plan['price'] }}</span>
+            <span class="text-muted">/month</span>
+            {% endif %}
+          </div>
+
+          <ul class="list-unstyled">
+            {% for feature in plan['features'] %}
+            <li class="mb-2">
+              <i class="fas fa-check text-success"></i>
+              <span>{{ feature }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div class="card-footer bg-white">
+          {% if user_subscription and user_subscription['plan_name'] ==
+          plan['name'] %}
+          <button class="btn btn-success btn-block" disabled>
+            <i class="fas fa-check"></i> Current Plan
+          </button>
+          {% elif plan['price'] == 0 %}
+          <form
+            method="GET"
+            action="{{ url_for('subscribe', plan_id=plan_id) }}"
+          >
+            <button type="submit" class="btn btn-success w-100">
+              <i class="fas fa-gift"></i> Get Free Plan
+            </button>
+          </form>
+          {% else %}
+          <button
+            class="btn btn-primary w-100 select-plan-btn"
+            data-plan-id="{{ plan_id }}"
+            data-plan-name="{{ plan['name'] }}"
+            data-plan-price="{{ plan['price'] }}"
+          >
+            <i class="fas fa-shopping-cart"></i> Select Plan & Choose Payment
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Payment Methods Modal -->
+  <div
+    class="modal fade"
+    id="paymentModal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="paymentModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="paymentModalLabel">
+            <i class="fas fa-credit-card"></i> Choose Payment Method
+          </h5>
+          <button
+            type="button"
+            class="close text-white"
+            data-dismiss="modal"
+            aria-label="Close"
+          >
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <h6>
+            Selected Plan:
+            <span id="selectedPlanName" class="text-primary"></span>
+          </h6>
+          <h6>Amount: ₹<span id="selectedPlanPrice"></span> /month</h6>
+
+          <div class="row mt-4">
+            <div class="col-md-6 mb-3">
+              <div
+                class="payment-method-card card h-100 border-primary payment-card"
+                data-method="razorpay"
+              >
+                <div class="card-body text-center p-3">
+                  <i class="fas fa-credit-card fa-2x text-primary mb-2"></i>
+                  <h6 class="mb-0">Razorpay</h6>
+                  <small class="text-muted">Cards, UPI, Wallets</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div
+                class="payment-method-card card h-100 border-success payment-card"
+                data-method="paytm"
+              >
+                <div class="card-body text-center p-3">
+                  <i class="fab fa-cc-paypal fa-2x text-success mb-2"></i>
+                  <h6 class="mb-0">Paytm</h6>
+                  <small class="text-muted">UPI, Wallet</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div
+                class="payment-method-card card h-100 border-info payment-card"
+                data-method="phonepe"
+              >
+                <div class="card-body text-center p-3">
+                  <i class="fas fa-mobile-alt fa-2x text-info mb-2"></i>
+                  <h6 class="mb-0">PhonePe</h6>
+                  <small class="text-muted">UPI, Wallet</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div
+                class="payment-method-card card h-100 border-warning payment-card"
+                data-method="gpay"
+              >
+                <div class="card-body text-center p-3">
+                  <i class="fab fa-google-pay fa-2x text-warning mb-2"></i>
+                  <h6 class="mb-0">Google Pay</h6>
+                  <small class="text-muted">UPI</small>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">
+            Cancel
+          </button>
+          <form
+            id="paymentForm"
+            method="POST"
+            action="{{ url_for('initiate_subscription_payment') }}"
+            style="display: inline"
+          >
+            <input type="hidden" name="plan_id" id="paymentPlanId" />
+            <input type="hidden" name="payment_method" id="paymentMethod" />
+            <button
+              type="submit"
+              class="btn btn-success"
+              id="confirmPaymentBtn"
+              disabled
+            >
+              <i class="fas fa-lock"></i> Proceed to Payment
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan Comparison -->
+  <div class="row mt-5">
+    <div class="col-md-10 mx-auto">
+      <h3 class="mb-4">Feature Comparison</h3>
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead class="table-dark">
+            <tr>
+              <th>Feature</th>
+              <th>Free Plan</th>
+              <th>Basic Plan</th>
+              <th>Premium Plan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Product Listings</td>
+              <td><strong>2 products</strong></td>
+              <td><strong>5 products</strong></td>
+              <td>
+                <span class="text-success"><strong>Unlimited</strong></span>
+              </td>
+            </tr>
+            <tr>
+              <td>Priority Visibility</td>
+              <td><i class="fas fa-times text-danger"></i></td>
+              <td><i class="fas fa-times text-danger"></i></td>
+              <td><i class="fas fa-check text-success"></i></td>
+            </tr>
+            <tr>
+              <td>Highlighted Listings</td>
+              <td><i class="fas fa-times text-danger"></i></td>
+              <td><i class="fas fa-times text-danger"></i></td>
+              <td><i class="fas fa-check text-success"></i></td>
+            </tr>
+            <tr>
+              <td>Customer Support</td>
+              <td>Email</td>
+              <td>Basic</td>
+              <td>
+                <span class="text-success"><strong>Premium</strong></span>
+              </td>
+            </tr>
+            <tr>
+              <td>Monthly Price</td>
+              <td><strong class="text-success">FREE</strong></td>
+              <td><strong>₹99</strong></td>
+              <td><strong>₹299</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-5">
+    <div class="col-md-10 mx-auto">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+  $(document).ready(function () {
+    // Handle plan selection
+    $(".select-plan-btn").click(function () {
+      const planId = $(this).data("plan-id");
+      const planName = $(this).data("plan-name");
+      const planPrice = $(this).data("plan-price");
+
+      $("#selectedPlanName").text(planName);
+      $("#selectedPlanPrice").text(planPrice);
+      $("#paymentPlanId").val(planId);
+
+      $("#paymentModal").modal("show");
+    });
+
+    // Handle payment method selection
+    $(".payment-card").click(function () {
+      $(".payment-card").removeClass("border-primary shadow");
+      $(this).addClass("border-primary shadow");
+
+      const method = $(this).data("method");
+      $("#paymentMethod").val(method);
+      $("#confirmPaymentBtn").prop("disabled", false);
+    });
+
+    // Close modal reset
+    $("#paymentModal").on("hidden.bs.modal", function () {
+      $(".payment-card").removeClass("border-primary shadow");
+      $("#confirmPaymentBtn").prop("disabled", true);
+      $("#paymentMethod").val("");
+    });
+  });
+</script>
+
+<style>
+  .price-display {
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+    border-top: 1px solid #eee;
+  }
+  .card {
+    transition:
+      transform 0.3s,
+      box-shadow 0.3s;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  }
+  .payment-method-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .payment-method-card:hover {
+    transform: translateY(-2px);
+  }
+  .payment-card.border-primary {
+    border-width: 3px !important;
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3) !important;
+  }
+</style>
+{% endblock %}

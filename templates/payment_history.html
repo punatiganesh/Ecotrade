@@ -1,0 +1,43 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <div class="card">
+        <div class="card-header">
+          <h4 class="mb-0">Payment History</h4>
+        </div>
+        <div class="card-body">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Amount</th>
+                <th>Method</th>
+                <th>Txn ID</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in payments %}
+              <tr>
+                <td>{{ p.id }}</td>
+                <td>₹{{ '%.2f'|format(p.amount) }}</td>
+                <td>{{ p.payment_method }}</td>
+                <td>{{ p.transaction_id or 'N/A' }}</td>
+                <td>{{ p.status }}</td>
+                <td>{{ p.created_at }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="6" class="text-center">No payments found yet.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

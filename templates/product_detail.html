@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - EcoTrade{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- Product Image Gallery -->
+        <div class="col-md-6">
+            <div id="productCarousel" class="carousel slide shadow-sm rounded-4 overflow-hidden" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item active">
+                        <img src="{{ url_for('static', filename='uploads/' + product.image) if '/' not in product.image else product.image }}" class="d-block w-100" alt="{{ product.name }}" style="height: 500px; object-fit: cover;">
+                    </div>
+                    {% for img in product.images %}
+                    <div class="carousel-item">
+                        <img src="{{ url_for('static', filename='uploads/' + img.image_url) if '/' not in img.image_url else img.image_url }}" class="d-block w-100" alt="{{ product.name }}" style="height: 500px; object-fit: cover;">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if product.images %}
+                <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Product Info -->
+        <div class="col-md-6">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('buy_items', category=product.category) }}">{{ product.category }}</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+                </ol>
+            </nav>
+            
+            <h1 class="display-5 fw-bold text-success">{{ product.name }}</h1>
+            <div class="d-flex align-items-center mb-3">
+                <div class="text-warning me-2">
+                    {% for i in range(5) %}
+                        {% if i < avg_rating|int %}
+                            <i class="fas fa-star"></i>
+                        {% else %}
+                            <i class="far fa-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="text-muted">({{ avg_rating }} rating)</span>
+                <span class="mx-2">|</span>
+                <span class="badge bg-light text-success border border-success">{{ product.condition|capitalize }}</span>
+            </div>
+
+            <h2 class="h1 mb-4">${{ "%.2f"|format(product.price) }}</h2>
+            
+            <div class="p-3 bg-light rounded-4 mb-4">
+                <div class="d-flex align-items-center mb-2">
+                    <i class="fas fa-leaf text-success me-2"></i>
+                    <span class="fw-bold">Eco Score: {{ product.eco_score }}/100</span>
+                </div>
+                <div class="progress" style="height: 10px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ product.eco_score }}%" aria-valuenow="{{ product.eco_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+            </div>
+
+            <p class="lead mb-4">{{ product.description }}</p>
+
+            <div class="row g-2 mb-4">
+                <div class="col-6">
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                        <button type="submit" class="btn btn-success w-100 py-3 rounded-pill fw-bold">
+                            <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                        </button>
+                    </form>
+                </div>
+                <div class="col-6">
+                    <form action="{{ url_for('add_to_wishlist', product_id=product.id) }}" method="POST">
+                        <button type="submit" class="btn btn-outline-success w-100 py-3 rounded-pill fw-bold">
+                            <i class="fas fa-heart me-2"></i>Wishlist
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+                <div class="d-flex align-items-center">
+                    <img src="https://ui-avatars.com/api/?name={{ product.seller.username }}&background=2E7D32&color=fff" class="rounded-circle me-3" width="60" alt="Seller">
+                    <div>
+                        <h5 class="mb-1">Sold by {{ product.seller.username }}</h5>
+                        <p class="text-muted small mb-0"><i class="fas fa-map-marker-alt me-1"></i>{{ product.location }}</p>
+                    </div>
+                    <a href="{{ url_for('chat_seller', seller_id=product.user_id) }}" class="btn btn-primary ms-auto rounded-pill px-4">
+                        <i class="fas fa-comments me-2"></i>Chat
+                    </a>
+                </div>
+                <div class="mt-2 text-center">
+                    <a href="{{ url_for('seller_profile', user_id=product.user_id) }}" class="text-success text-decoration-none small">View Seller Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Section -->
+    <div class="mt-5 pt-5 border-top">
+        <h3 class="fw-bold mb-4">Customer Reviews</h3>
+        <div class="row">
+            <div class="col-md-8">
+                {% if product.reviews %}
+                    {% for review in product.reviews %}
+                    <div class="card mb-3 border-0 shadow-sm rounded-4 p-3">
+                        <div class="d-flex justify-content-between">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="text-warning me-2">
+                                    {% for i in range(review.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                                </div>
+                                <span class="fw-bold">{{ review.user.username }}</span>
+                            </div>
+                            <span class="text-muted small">{{ review.created_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                        <p class="mb-0">{{ review.review_text }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-light border rounded-4 text-center p-5">
+                        <i class="far fa-comment-dots display-4 text-muted mb-3 d-block"></i>
+                        <p class="mb-0">No reviews yet. Be the first to review this product!</p>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 100px;">
+                    <h5 class="fw-bold mb-3">Add a Review</h5>
+                    <form action="{{ url_for('add_review', product_id=product.id) }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Rating</label>
+                            <select name="rating" class="form-select rounded-pill" required>
+                                <option value="5">5 Stars - Excellent</option>
+                                <option value="4">4 Stars - Very Good</option>
+                                <option value="3">3 Stars - Good</option>
+                                <option value="2">2 Stars - Fair</option>
+                                <option value="1">1 Star - Poor</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Review Text</label>
+                            <textarea name="review_text" class="form-control rounded-4" rows="3" placeholder="Share your experience..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 rounded-pill fw-bold">Submit Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

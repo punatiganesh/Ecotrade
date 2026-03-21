@@ -1,0 +1,74 @@
+{% extends "base.html" %} {% block title %}Notifications - EcoTrade{% endblock
+%} {% block content %}
+<div class="container my-5">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <h1 class="display-4 mb-4"><i class="fas fa-bell"></i> Notifications</h1>
+
+      {% if notifications %}
+      <div class="list-group">
+        {% for notification in notifications %}
+        <a
+          href="{{ url_for('notification_click', notification_id=notification['id']) }}"
+          class="list-group-item list-group-item-action {% if not notification['is_read'] %}list-group-item-light border-start border-5 border-primary{% endif %}"
+        >
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+              <h6 class="mb-1">
+                {% if notification['title'] == 'New Message' %}
+                <i class="fas fa-comments text-primary me-2"></i>
+                {% else %}
+                <i class="fas fa-bell text-warning me-2"></i>
+                {% endif %} {% if not notification['is_read'] %}
+                <span class="badge bg-primary me-2">New</span>
+                {% endif %}
+                <strong>{{ notification['title'] }}</strong>
+              </h6>
+              <p class="mb-1 text-muted">{{ notification['message'] }}</p>
+              <small class="text-muted">
+                <i class="fas fa-clock"></i> {{ notification['created_at'] }}
+              </small>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="alert alert-info text-center py-5" role="alert">
+        <i class="fas fa-inbox fa-3x mb-3"></i>
+        <p>You have no notifications yet.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Refresh notification badge when viewing notifications page
+  function refreshNotificationBadge() {
+    fetch('{{ url_for("get_notifications_json") }}')
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          const bellBadge = document.getElementById("bell-badge");
+          const dropdownBadge = document.getElementById("notification-badge");
+
+          if (data.unread_count > 0) {
+            if (bellBadge) bellBadge.textContent = data.unread_count;
+            if (bellBadge) bellBadge.style.display = "inline";
+            if (dropdownBadge) dropdownBadge.textContent = data.unread_count;
+            if (dropdownBadge) dropdownBadge.style.display = "inline";
+          } else {
+            if (bellBadge) bellBadge.style.display = "none";
+            if (dropdownBadge) dropdownBadge.style.display = "none";
+          }
+        }
+      })
+      .catch((error) => console.error("Error refreshing badge:", error));
+  }
+
+  // Refresh badge periodically while on notifications page
+  refreshNotificationBadge();
+  setInterval(refreshNotificationBadge, 2000);
+</script>
+{% endblock %}

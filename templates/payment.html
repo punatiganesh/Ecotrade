@@ -1,0 +1,290 @@
+{% extends 'base.html' %} {% block extra_css %}
+<style>
+  .payment-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+  }
+
+  .payment-method {
+    cursor: pointer;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .payment-method:hover {
+    border-color: #667eea;
+    background-color: #f8f9ff;
+  }
+
+  .payment-method input[type="radio"] {
+    cursor: pointer;
+  }
+
+  .payment-method.selected {
+    border-color: #667eea;
+    background-color: #f0f4ff;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow-lg">
+        <div class="card-body payment-card p-5 text-white">
+          <h2 class="mb-4"><i class="fas fa-lock"></i> Secure Payment</h2>
+          <div class="row">
+            <div class="col-md-6">
+              <h5 class="mb-3">Order Details</h5>
+              <p><strong>Product:</strong> {{ product_name }}</p>
+              <p><strong>Amount:</strong> ₹{{ amount }}</p>
+              <p><strong>Buyer:</strong> {{ buyer_name }}</p>
+              <p><strong>Email:</strong> {{ buyer_email }}</p>
+            </div>
+            <div class="col-md-6">
+              <div class="alert alert-light">
+                <i class="fas fa-shield-alt"></i>
+                <strong>Safe Payment:</strong>
+                <p class="mb-0 small">
+                  {% if use_razorpay %} Powered by Razorpay - One of India's
+                  most trusted payment gateways {% else %} Secure payment
+                  processing for EcoTrade {% endif %}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4 shadow-lg">
+        <div class="card-body p-5">
+          <h4 class="mb-4">
+            <i class="fas fa-credit-card"></i> Select Payment Method
+          </h4>
+
+          {% if use_razorpay %}
+          <!-- Razorpay Payment Option -->
+          <div
+            class="payment-method selected"
+            onclick="selectPaymentMethod('razorpay')"
+          >
+            <div class="form-check">
+              <input
+                class="form-check-input payment-radio"
+                type="radio"
+                name="paymentMethod"
+                id="razorpay"
+                value="razorpay"
+                checked
+              />
+              <label class="form-check-label w-100" for="razorpay">
+                <strong
+                  ><i class="fas fa-credit-card"></i> Razorpay
+                  (Card/UPI)</strong
+                >
+                <p class="text-muted small mb-0">
+                  Instant payment via Razorpay secure gateway
+                </p>
+              </label>
+            </div>
+          </div>
+
+          <button
+            id="razorpay-button"
+            class="btn btn-success btn-lg w-100"
+            role="button"
+          >
+            <i class="fas fa-shopping-cart"></i>
+            Proceed to Razorpay (₹{{ amount }})
+          </button>
+
+          <div class="mt-3">
+            <small class="text-muted">
+              Clicking the button will redirect you to Razorpay's secure payment
+              gateway.
+            </small>
+          </div>
+          {% else %}
+          <!-- Demo Payment Options -->
+          <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle"></i>
+            <strong>Demo Mode:</strong> Razorpay not configured. Showing payment
+            options for testing.
+          </div>
+
+          <form
+            id="paymentForm"
+            method="POST"
+            action="{{ url_for('verify_payment_demo') }}"
+          >
+            <input type="hidden" name="order_id" value="{{ order_id }}" />
+            <input
+              type="hidden"
+              name="razorpay_order_id"
+              value="{{ razorpay_order_id }}"
+            />
+
+            <!-- UPI Option -->
+            <div class="payment-method" onclick="selectPaymentMethod('upi')">
+              <div class="form-check">
+                <input
+                  class="form-check-input payment-radio"
+                  type="radio"
+                  name="paymentMethod"
+                  value="upi"
+                />
+                <label class="form-check-label w-100" for="upi_option">
+                  <strong><i class="fas fa-mobile-alt"></i> UPI</strong>
+                  <p class="text-muted small mb-0">
+                    Pay using Google Pay, PhonePe, or Paytm
+                  </p>
+                </label>
+              </div>
+            </div>
+
+            <!-- Credit/Debit Card Option -->
+            <div class="payment-method" onclick="selectPaymentMethod('card')">
+              <div class="form-check">
+                <input
+                  class="form-check-input payment-radio"
+                  type="radio"
+                  name="paymentMethod"
+                  value="card"
+                />
+                <label class="form-check-label w-100" for="card_option">
+                  <strong
+                    ><i class="fas fa-credit-card"></i> Credit/Debit
+                    Card</strong
+                  >
+                  <p class="text-muted small mb-0">
+                    Visa, Mastercard, or RuPay
+                  </p>
+                </label>
+              </div>
+            </div>
+
+            <!-- Cash on Delivery Option -->
+            <div class="payment-method" onclick="selectPaymentMethod('cod')">
+              <div class="form-check">
+                <input
+                  class="form-check-input payment-radio"
+                  type="radio"
+                  name="paymentMethod"
+                  value="cod"
+                />
+                <label class="form-check-label w-100" for="cod_option">
+                  <strong
+                    ><i class="fas fa-money-bill-alt"></i> Cash on
+                    Delivery</strong
+                  >
+                  <p class="text-muted small mb-0">
+                    Pay when you receive the item
+                  </p>
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100 mt-4">
+              <i class="fas fa-check-circle"></i>
+              Complete Payment (₹{{ amount }})
+            </button>
+          </form>
+
+          <div class="mt-3">
+            <small class="text-muted text-center d-block">
+              All payment methods are secure and encrypted
+            </small>
+          </div>
+          {% endif %}
+
+          <div class="mt-4 pt-3 border-top">
+            <p class="text-center text-muted">
+              <i class="fas fa-lock"></i>
+              Your payment information is encrypted and secure
+            </p>
+          </div>
+
+          <div class="mt-4">
+            <a
+              href="{{ url_for('index') }}"
+              class="btn btn-outline-secondary w-100"
+            >
+              <i class="fas fa-arrow-left"></i> Back to Shopping
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden form for Razorpay payment verification -->
+<form
+  id="razorpayPaymentForm"
+  method="POST"
+  action="{{ url_for('verify_payment') }}"
+  style="display: none"
+>
+  <input
+    type="hidden"
+    name="razorpay_order_id"
+    id="razorpay_order_id"
+    value="{{ razorpay_order_id }}"
+  />
+  <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id" />
+  <input type="hidden" name="razorpay_signature" id="razorpay_signature" />
+  <input type="hidden" name="order_id" value="{{ order_id }}" />
+</form>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  function selectPaymentMethod(method) {
+    const radioButtons = document.querySelectorAll('.payment-radio');
+    const methodDivs = document.querySelectorAll('.payment-method');
+
+    radioButtons.forEach(radio => radio.parentElement.parentElement.parentElement.classList.remove('selected'));
+    methodDivs.forEach(div => div.classList.remove('selected'));
+
+    event.currentTarget.classList.add('selected');
+    event.currentTarget.querySelector('.payment-radio').checked = true;
+  }
+
+  {% if use_razorpay %}
+  document.getElementById('razorpay-button').onclick = function(e) {
+    e.preventDefault();
+
+    var options = {
+      'key': '{{ razorpay_key_id }}',
+      'amount': {{ (amount * 100) | int }},
+      'currency': 'INR',
+      'name': 'EcoTrade',
+      'description': '{{ product_name }}',
+      'order_id': '{{ razorpay_order_id }}',
+      'handler': function(response) {
+        document.getElementById('razorpay_payment_id').value = response.razorpay_payment_id;
+        document.getElementById('razorpay_signature').value = response.razorpay_signature;
+        document.getElementById('razorpayPaymentForm').submit();
+      },
+      'prefill': {
+        'name': '{{ buyer_name }}',
+        'email': '{{ buyer_email }}'
+      },
+      'theme': {
+        'color': '#28a745'
+      },
+      'modal': {
+        'ondismiss': function() {
+          alert('Payment cancelled. Redirecting...');
+          window.location.href = '{{ url_for("payment_failure", order_id=order_id) }}';
+        }
+      }
+    };
+
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+  };
+  {% endif %}
+</script>
+{% endblock %}
